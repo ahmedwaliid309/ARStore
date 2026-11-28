@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:decora/core/router/app_router.dart';
 import 'package:decora/core/theme/app_colors.dart';
-import 'package:decora/core/utils/formatters.dart';
 import 'package:decora/core/widgets/state_views.dart';
-import 'package:decora/features/cart/cart_screen.dart' show kDeliveryFee;
+import 'package:decora/features/cart/cart_screen.dart' show kDeliveryFee, egpPrice;
 import 'package:decora/providers/cart_provider.dart';
 import 'package:decora/providers/orders_provider.dart';
 
@@ -37,8 +37,9 @@ class CheckoutScreen extends StatefulWidget {
 class _CheckoutScreenState extends State<CheckoutScreen> {
 
   _Address? _address;
-  _Pay _pay = _Pay.card;
+  _Pay? _pay;
   bool _placing = false;
+  bool _placed = false;
 
   Future<void> _editAddress() async {
     final result = await showModalBottomSheet<_Address>(
@@ -61,6 +62,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return;
     }
 
+    if (_pay == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please choose a payment method')),
+      );
+      return;
+    }
+
     setState(() => _placing = true);
 
     try {
@@ -68,12 +76,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         items: List.of(cart.items),
         total: cart.total + kDeliveryFee,
       );
+      setState(() => _placed = true);
+      await Future.delayed(const Duration(milliseconds: 500));
       cart.clear();
       if (!mounted) return;
       context.go(AppRoutes.orderConfirmationPath(order.id));
     } catch (_) {
       if (!mounted) return;
-      setState(() => _placing = false);
+      setState(() {
+        _placing = false;
+        _placed = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Couldn't place your order. Please try again.")),
       );
@@ -100,7 +113,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   : ListView(
                 padding: EdgeInsets.fromLTRB(24.w, 8.h, 24.w, 16.h),
                 children: [
-                  const _Stepper(),
+                  _Stepper(
+                    addressDone: _address != null,
+                    paymentDone: _pay != null,
+                    placed: _placed,
+                  ),
                   SizedBox(height: 16.h),
                   _AddressCard(address: _address, onEdit: _editAddress),
                   SizedBox(height: 14.h),
@@ -127,7 +144,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     height: 22.w,
                     child: const CircularProgressIndicator(strokeWidth: 2),
                   )
-                      : Text('Place Order · ${Formatters.price(cart.total + kDeliveryFee)}'),
+                      : Text('Place Order · ${egpPrice(cart.total + kDeliveryFee)}'),
                 ),
               ),
           ],
@@ -181,50 +198,73 @@ class _Header extends StatelessWidget {
 }
 
 class _Stepper extends StatelessWidget {
-  const _Stepper();
+  const _Stepper({
+    required this.addressDone,
+    required this.paymentDone,
+    required this.placed,
+  });
+
+  final bool addressDone;
+  final bool paymentDone;
+  final bool placed;
 
   @override
   Widget build(BuildContext context) {
+    final ready = addressDone && paymentDone;
 
-    Widget dot(String label, Widget child, Color bg, {bool dim = false}) => Column(
-      children: [
-        Container(
-          width: 40.w,
-          height: 40.w,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-          child: child,
-        ),
-        SizedBox(height: 6.h),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 13.sp,
-            color: dim ? AppColors.textSecondary : AppColors.primary,
+    Widget dot(String label, int n, {required bool done, required bool active}) {
+      final filled = done || active;
+      return Column(
+        children: [
+          Container(
+            width: 40.w,
+            height: 40.w,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: filled ? AppColors.primary : AppColors.surface,
+              shape: BoxShape.circle,
+            ),
+            child: done
+                ? Icon(Icons.check, color: AppColors.onPrimary, size: 22.sp)
+                : Text(
+              '$n',
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+                color: filled ? AppColors.onPrimary : AppColors.textPrimary,
+              ),
+            ),
           ),
-        ),
-      ],
-    );
+          SizedBox(height: 6.h),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 13.sp,
+              color: filled ? AppColors.primary : AppColors.textSecondary,
+            ),
+          ),
+        ],
+      );
+    }
 
-    Widget line() => Expanded(
+    Widget line(bool on) => Expanded(
       child: Padding(
         padding: EdgeInsets.only(bottom: 22.h),
-        child: Container(height: 2, color: AppColors.border),
+        child: Container(
+          height: 2,
+          color: on ? AppColors.primary : AppColors.border,
+        ),
       ),
     );
 
-    TextStyle stepNum(Color c) =>
-        TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600, color: c);
-
     return Row(
       children: [
-        dot('Address', Icon(Icons.check, color: AppColors.onPrimary, size: 22.sp),
-            AppColors.primary),
-        line(),
-        dot('Payment', Text('2', style: stepNum(AppColors.onPrimary)), AppColors.primary),
-        line(),
-        dot('Done', Text('3', style: stepNum(AppColors.textPrimary)), AppColors.surface,
-            dim: true),
+        dot('Address', 1, done: addressDone, active: !addressDone),
+        line(addressDone),
+        dot('Payment', 2,
+            done: paymentDone, active: addressDone && !paymentDone),
+        line(paymentDone),
+        dot('Done', 3, done: placed, active: ready && !placed),
       ],
     );
   }
@@ -315,7 +355,7 @@ class _AddressCard extends StatelessWidget {
 class _PaymentCard extends StatelessWidget {
   const _PaymentCard({required this.selected, required this.onChanged});
 
-  final _Pay selected;
+  final _Pay? selected;
   final ValueChanged<_Pay> onChanged;
 
   @override
@@ -487,20 +527,20 @@ class _OrderSummary extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Text(Formatters.price(item.subtotal),
+                  Text(egpPrice(item.subtotal),
                       style: TextStyle(fontSize: 13.sp, color: AppColors.primary)),
                 ],
               ),
             ),
           SizedBox(height: 4.h),
-          row('Subtotal', Formatters.price(cart.total)),
+          row('Subtotal', egpPrice(cart.total)),
           SizedBox(height: 6.h),
-          row('Delivery', Formatters.price(kDeliveryFee)),
+          row('Delivery', egpPrice(kDeliveryFee)),
           Padding(
             padding: EdgeInsets.symmetric(vertical: 10.h),
             child: const Divider(height: 1, color: AppColors.border),
           ),
-          row('Total', Formatters.price(cart.total + kDeliveryFee), bold: true),
+          row('Total', egpPrice(cart.total + kDeliveryFee), bold: true),
         ],
       ),
     );
@@ -537,9 +577,11 @@ class _AddressSheetState extends State<_AddressSheet> {
       (v == null || v.trim().isEmpty) ? 'Please enter $what' : null;
 
   String? _phoneCheck(String? v) {
-    final digits = (v ?? '').replaceAll(RegExp(r'[\s\-+]'), '');
+    final digits = (v ?? '').trim();
     if (digits.isEmpty) return 'Please enter your phone number';
-    if (!RegExp(r'^\d{10,13}$').hasMatch(digits)) return 'Enter a valid phone number';
+    if (!RegExp(r'^\d{11}$').hasMatch(digits)) {
+      return 'Phone number must be exactly 11 digits';
+    }
     return null;
   }
 
@@ -586,6 +628,10 @@ class _AddressSheetState extends State<_AddressSheet> {
                 controller: _phone,
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.next,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(11),
+                ],
                 decoration: const InputDecoration(labelText: 'Phone'),
                 validator: _phoneCheck,
               ),

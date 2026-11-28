@@ -97,7 +97,6 @@ class _CompareScreenState extends State<CompareScreen> {
                         label: 'A',
                         product: a,
                         highlighted: true,
-                        onRemove: () => Navigator.of(context).maybePop(),
                       ),
                     ),
                     SizedBox(width: 12.w),
@@ -106,7 +105,6 @@ class _CompareScreenState extends State<CompareScreen> {
                         label: 'B',
                         product: b,
                         highlighted: false,
-                        onRemove: () => Navigator.of(context).maybePop(),
                       ),
                     ),
                   ],
@@ -209,9 +207,10 @@ class CompareHeader extends StatelessWidget {
 }
 
 class CompareImage extends StatelessWidget {
-  const CompareImage({super.key, required this.product});
+  const CompareImage({super.key, required this.product, this.fit = BoxFit.cover});
 
   final Product product;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -226,16 +225,66 @@ class CompareImage extends StatelessWidget {
     return src.startsWith('http')
         ? CachedNetworkImage(
       imageUrl: src,
-      fit: BoxFit.cover,
+      fit: fit,
       placeholder: (_, __) => placeholder,
       errorWidget: (_, __, ___) => placeholder,
     )
         : Image.asset(
       src,
-      fit: BoxFit.cover,
+      fit: fit,
       errorBuilder: (_, __, ___) => placeholder,
     );
   }
+}
+
+void showImageZoom(BuildContext context, Product product) {
+  showDialog<void>(
+    context: context,
+    barrierColor: Colors.black87,
+    builder: (ctx) => Dialog.fullscreen(
+      backgroundColor: Colors.transparent,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: InteractiveViewer(
+              minScale: 1,
+              maxScale: 5,
+              child: Center(
+                child: CompareImage(product: product, fit: BoxFit.contain),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 16.h,
+            left: 16.w,
+            right: 16.w,
+            child: SafeArea(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      product.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    icon: Icon(Icons.close, color: Colors.white, size: 26.sp),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 // ───────────────────────── كروت المنتجين ─────────────────────────
@@ -244,13 +293,11 @@ class _CompareCard extends StatelessWidget {
     required this.label,
     required this.product,
     required this.highlighted,
-    required this.onRemove,
   });
 
   final String label;
   final Product product;
   final bool highlighted;
-  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -270,9 +317,27 @@ class _CompareCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(18.r)),
-                child: AspectRatio(
-                  aspectRatio: 1.15,
-                  child: SizedBox.expand(child: CompareImage(product: product)),
+                child: GestureDetector(
+                  onTap: () => showImageZoom(context, product),
+                  child: AspectRatio(
+                    aspectRatio: 1.15,
+                    child: SizedBox.expand(child: CompareImage(product: product)),
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: 8.h,
+                right: 8.w,
+                child: IgnorePointer(
+                  child: Container(
+                    width: 24.w,
+                    height: 24.w,
+                    decoration: const BoxDecoration(
+                      color: AppColors.surface,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.zoom_out_map, size: 14.sp, color: AppColors.primary),
+                  ),
                 ),
               ),
               Positioned(
@@ -325,44 +390,21 @@ class _CompareCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 8.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 32.h,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: Size(0, 32.h),
-                            padding: EdgeInsets.symmetric(horizontal: 8.w),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10.r),
-                            ),
-                          ),
-                          onPressed: () =>
-                              context.push(AppRoutes.productPath(product.id)),
-                          child: Text('View product', style: TextStyle(fontSize: 11.sp)),
-                        ),
+                SizedBox(
+                  width: double.infinity,
+                  height: 32.h,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: Size(0, 32.h),
+                      padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.r),
                       ),
                     ),
-                    SizedBox(width: 6.w),
-                    InkWell(
-                      onTap: onRemove,
-                      customBorder: const CircleBorder(),
-                      child: Container(
-                        width: 32.w,
-                        height: 32.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Icon(
-                          Icons.delete_outline,
-                          size: 16.sp,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
+                    onPressed: () =>
+                        context.push(AppRoutes.productPath(product.id)),
+                    child: Text('View product', style: TextStyle(fontSize: 11.sp)),
+                  ),
                 ),
               ],
             ),
