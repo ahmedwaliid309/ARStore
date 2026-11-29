@@ -124,17 +124,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   onPressed: _placing ? null : _placeOrder,
                   child: _placing
                       ? SizedBox(
-<<<<<<< HEAD
                     width: 22.w,
                     height: 22.w,
                     child: const CircularProgressIndicator(strokeWidth: 2),
                   )
-=======
-                          width: 22.w,
-                          height: 22.w,
-                          child: const CircularProgressIndicator(strokeWidth: 2),
-                        )
->>>>>>> 3855db8 (WIP)
                       : Text('Place Order · ${egpPrice(cart.total + kDeliveryFee)}'),
                 ),
               ),
