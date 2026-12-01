@@ -1,4 +1,5 @@
 import 'package:decora/data/seed_products.dart';
+import 'package:decora/providers/products_provider.dart';
 import 'package:decora/providers/settings_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -24,7 +25,15 @@ Future<void> main() async {
   // await seedProducts();
   runApp(
     MultiProvider(
+
       providers: [
+    Provider<ProductRepository>(
+    create: (_) => ProductRepository(),),
+        ChangeNotifierProvider(
+          create: (context) => ProductsProvider(
+            context.read<ProductRepository>(),
+          )..loadProducts(),
+        ),
         Provider<ProductRepository>(create: (_) => ProductRepository()),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => CartProvider()),
