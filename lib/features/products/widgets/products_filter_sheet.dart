@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
+import 'package:decora/providers/products_provider.dart';
 import 'package:decora/core/theme/app_colors.dart';
 import 'package:decora/core/theme/app_theme.dart';
 
@@ -21,15 +21,15 @@ class FilterOptions {
 class ProductsFilterSheet extends StatefulWidget {
   final double minPrice;
   final double maxPrice;
-  final int productCount;
+  final ProductsProvider productsProvider;
   final List<String> categories;
 
   const ProductsFilterSheet({
     super.key,
     this.minPrice = 1000,
     this.maxPrice = 19000,
-    required this.productCount,
     required this.categories,
+    required this.productsProvider,
   });
 
   @override
@@ -60,7 +60,14 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
       widget.maxPrice,
     );
   }
-
+  int get currentProductCount {
+    return widget.productsProvider.previewFilterCount(
+      min: priceRange.start,
+      max: priceRange.end,
+      categories: selectedCategories,
+      colors: selectedColors,
+    );
+  }
   void toggleCategory(String category) {
     setState(() {
       if (category == 'All') {
@@ -301,7 +308,7 @@ class _ProductsFilterSheetState extends State<ProductsFilterSheet> {
                         ),
                       ),
                       child: Text(
-                        'Show ${widget.productCount} products',
+                        'Show $currentProductCount products',
                         style: TextStyle(
                           fontFamily: AppTheme.fontFamily,
                           fontSize: 17.sp,

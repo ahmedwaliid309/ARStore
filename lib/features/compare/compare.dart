@@ -207,16 +207,22 @@ class CompareHeader extends StatelessWidget {
 }
 
 class CompareImage extends StatelessWidget {
-  const CompareImage({super.key, required this.product, this.fit = BoxFit.cover});
+  const CompareImage({
+    super.key,
+    required this.product,
+    this.fit = BoxFit.cover,
+    this.iconSize = 40,
+  });
 
   final Product product;
   final BoxFit fit;
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
     final placeholder = Container(
       color: AppColors.chip,
-      child: Icon(Icons.chair_outlined, size: 40.sp, color: AppColors.textSecondary),
+      child: Icon(Icons.chair_outlined, size: iconSize.sp, color: AppColors.textSecondary),
     );
 
     if (product.images.isEmpty) return placeholder;
@@ -249,8 +255,12 @@ void showImageZoom(BuildContext context, Product product) {
             child: InteractiveViewer(
               minScale: 1,
               maxScale: 5,
-              child: Center(
-                child: CompareImage(product: product, fit: BoxFit.contain),
+              child: SizedBox.expand(
+                child: CompareImage(
+                  product: product,
+                  fit: BoxFit.contain,
+                  iconSize: 160,
+                ),
               ),
             ),
           ),

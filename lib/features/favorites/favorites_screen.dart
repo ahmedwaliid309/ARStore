@@ -3,10 +3,11 @@ import 'package:decora/core/theme/app_colors.dart';
 import 'package:decora/core/theme/app_theme.dart';
 import 'package:decora/core/widgets/product_card.dart';
 import 'package:decora/data/models/product.dart';
+import 'package:decora/providers/favorites_provider.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:decora/providers/favorites_provider.dart';
 import 'package:provider/provider.dart';
 
 class FavoritesScreen extends StatefulWidget {
@@ -26,16 +27,39 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     'Tables',
     'Chairs',
   ];
+  bool isSearchVisible = false;
+
+  final TextEditingController searchController =
+  TextEditingController();
+
+  String searchQuery = '';
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
 
   List<Product> _filterProducts(List<Product> favorites) {
-    if (selectedCategory == 'All') {
-      return favorites;
+    var filteredProducts = favorites;
+
+    // Category Filter
+    if (selectedCategory != 'All') {
+      filteredProducts = filteredProducts.where((product) {
+        return product.category.toLowerCase() ==
+            selectedCategory.toLowerCase();
+      }).toList();
     }
 
-    return favorites.where((product) {
-      return product.category.toLowerCase() ==
-          selectedCategory.toLowerCase();
-    }).toList();
+    // Search Filter
+    if (searchQuery.isNotEmpty) {
+      filteredProducts = filteredProducts.where((product) {
+        return product.name.toLowerCase().contains(
+          searchQuery.toLowerCase(),
+        );
+      }).toList();
+    }
+
+    return filteredProducts;
   }
 
   @override
@@ -54,9 +78,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             _buildCategories(),
             SizedBox(height: 20.h),
             Expanded(
-              child: products.isEmpty
-                  ? _buildEmptyState()
-                  : _buildProductsGrid(products),
+              child: _buildContent(
+                favoritesProvider,
+                products,
+              ),
             ),
           ],
         ),
@@ -64,18 +89,76 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     );
   }
 
-// Header
+  // Main Content
+  Widget _buildContent(
+      FavoritesProvider provider,
+      List<Product> products,
+      ) {
+    if (provider.isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+        ),
+      );
+    }
+
+    if (provider.errorMessage != null) {
+      return _buildErrorState(provider);
+    }
+
+    if (products.isEmpty) {
+      return _buildEmptyState();
+    }
+
+    return _buildProductsGrid(products);
+  }
+
+  // Header
   Widget _buildHeader() {
+    final favoritesCount =
+        context.watch<FavoritesProvider>().items.length;
+
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: 20.w,
+        vertical: 12.h,
+      ),
       child: Row(
         children: [
           _buildHeaderButton(
             icon: Icons.chevron_left,
             onTap: () => context.go(AppRoutes.home),
           ),
+
           Expanded(
-            child: Text(
+            child: isSearchVisible
+                ? Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10.w),
+              child: TextField(
+                controller: searchController,
+                autofocus: true,
+                onChanged: (value) {
+                  setState(() {
+                    searchQuery = value;
+                  });
+                },
+                decoration: InputDecoration(
+                  hintText: 'Search favorites...',
+                  border: InputBorder.none,
+                  hintStyle: TextStyle(
+                    fontFamily: AppTheme.fontFamily,
+                    fontSize: 14.sp,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                style: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
+                  fontSize: 15.sp,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            )
+                : Text(
               'Favorites',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -86,12 +169,22 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               ),
             ),
           ),
-          _buildHeaderButton(
-            icon: Icons.search,
-            onTap: () {
-// Search navigation will be connected later.
-            },
-          ),
+
+            _buildHeaderButton(
+              icon: isSearchVisible
+                  ? Icons.close
+                  : Icons.search,
+              onTap: () {
+                setState(() {
+                  isSearchVisible = !isSearchVisible;
+
+                  if (!isSearchVisible) {
+                    searchController.clear();
+                    searchQuery = '';
+                  }
+                });
+              },
+            )
         ],
       ),
     );
@@ -119,7 +212,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     );
   }
 
-// Categories
+  // Categories
   Widget _buildCategories() {
     return SizedBox(
       height: 34.h,
@@ -142,7 +235,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               padding: EdgeInsets.symmetric(horizontal: 14.w),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.primary : AppColors.surface,
+                color: isSelected
+                    ? AppColors.primary
+                    : AppColors.surface,
                 borderRadius: BorderRadius.circular(20.r),
               ),
               child: Text(
@@ -151,8 +246,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   fontFamily: AppTheme.fontFamily,
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
-                  color:
-                      isSelected ? AppColors.onPrimary : AppColors.textPrimary,
+                  color: isSelected
+                      ? AppColors.onPrimary
+                      : AppColors.textPrimary,
                 ),
               ),
             ),
@@ -162,7 +258,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     );
   }
 
-// Products Grid
+  // Products Grid
   Widget _buildProductsGrid(List<Product> products) {
     return GridView.builder(
       padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
@@ -192,8 +288,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     );
   }
 
-// Empty State
+  // Empty State
   Widget _buildEmptyState() {
+    final hasFavorites =
+        context.read<FavoritesProvider>().items.isNotEmpty;
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -205,13 +304,48 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           ),
           SizedBox(height: 12.h),
           Text(
-            'No products found',
+            hasFavorites
+                ? 'No products in this category'
+                : 'No products found',
             style: TextStyle(
               fontFamily: AppTheme.fontFamily,
               fontSize: 20.sp,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Error State
+  Widget _buildErrorState(FavoritesProvider provider) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 55.sp,
+            color: AppColors.error,
+          ),
+          SizedBox(height: 12.h),
+          Text(
+            'Something went wrong',
+            style: TextStyle(
+              fontFamily: AppTheme.fontFamily,
+              fontSize: 18.sp,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          SizedBox(height: 12.h),
+          ElevatedButton(
+            onPressed: () {
+              provider.refresh();
+            },
+            child: const Text('Try Again'),
           ),
         ],
       ),
