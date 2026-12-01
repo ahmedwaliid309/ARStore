@@ -1,4 +1,3 @@
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:decora/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -46,113 +45,135 @@ class OrderConfirmationScreen extends StatelessWidget {
     final orders = context.watch<OrdersProvider>().orders;
     final order = orders.where((o) => o.id == orderId).firstOrNull;
 
-    return
-      Scaffold(
-        body:
-        SingleChildScrollView(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 70.0),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // الدايرة الكبيرة
-                    Container(
-                      height: 200,
-                      width: 200,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(.2),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
+    // ألوان وستايلات الكارت (زي التصميم)
+    const labelColor = Color(0xFF7D8781); // رمادي مخضر للعناوين
+    const valueColor = Color(0xFF1F2A25); // غامق للقيم
+    const labelStyle = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      color: labelColor,
+    );
+    const valueStyle = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+      color: valueColor,
+    );
+    final totalLabelStyle = TextStyle(
+      fontSize: 18,
+      fontWeight: FontWeight.w600,
+      color: AppColors.primary,
+    );
+    final totalValueStyle = TextStyle(
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      color: AppColors.primary,
+    );
 
-                    // الدايرة الى ف النص
-                    Container(
-                      height: 150,
-                      width: 150,
-                      decoration: const BoxDecoration(
-                        color: AppColors.secondary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-
-                    // الدايرة الصغيرة
-                    Container(
-                      height: 100,
-                      width: 100,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-
-                    // علامة الصح
-                    const Icon(
-                      Icons.check,
-                      color: Colors.white,
-                      size: 55,
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 20,),
-
-              Column(
+    return Scaffold(
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 70.0),
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
+                  // الدايرة الكبيرة
                   Container(
-                    child: Text(
-                      ' Order confirmed !',
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ), Container(
-                    child:
-
-                    Text( textAlign: TextAlign.center,
-                      'Thank you,We’ll get your furniture ready \n for delivery.',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w100,
-
-                      ),
+                    height: 200,
+                    width: 200,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withOpacity(.2),
+                      shape: BoxShape.circle,
                     ),
                   ),
-                  SizedBox(height: 10,),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 24.0, right: 24.0),
-                    child:Stack(
-                      children: [
-                        Positioned(
-                          child:  Container(
-                            height: 258,
 
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          )
-                          ,
+                  // الدايرة الى ف النص
+                  Container(
+                    height: 150,
+                    width: 150,
+                    decoration: const BoxDecoration(
+                      color: AppColors.secondary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+
+                  // الدايرة الصغيرة
+                  Container(
+                    height: 100,
+                    width: 100,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+
+                  // علامة الصح
+                  const Icon(
+                    Icons.check,
+                    color: Colors.white,
+                    size: 55,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            Column(
+              children: [
+                const Text(
+                  ' Order confirmed !',
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Text(
+                  'Thank you,We’ll get your furniture ready \n for delivery.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w100,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.only(left: 24.0, right: 24.0),
+                  child: Stack(
+                    children: [
+                      // خلفية الكارت
+                      Positioned(
+                        child: Container(
+                          height: 258,
+                          decoration: BoxDecoration(
+                            color: Colors.white, // كانت AppColors.surface
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
-                        Positioned(child: Padding(
-                          padding: const EdgeInsets.only(top: 14.0 ,left: 14.0, right: 14.0),
-                          // صور المنتجات اللي اختارها من السلة (بعددهم الحقيقي)
+                      ),
+
+                      // صور المنتجات اللي اختارها من السلة (بعددهم الحقيقي)
+                      Positioned(
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                              top: 14.0, left: 14.0, right: 14.0),
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
                               children: [
                                 for (final item in order?.items ?? const [])
                                   Padding(
-                                    padding: const EdgeInsets.only(right: 12.0),
+                                    padding:
+                                    const EdgeInsets.only(right: 12.0),
                                     child: Container(
                                       height: 70,
                                       width: 70,
                                       clipBehavior: Clip.antiAlias,
                                       decoration: BoxDecoration(
-                                        color: Colors.grey.shade300,
-                                        borderRadius: BorderRadius.circular(10),
+                                        color: const Color(
+                                            0xFFEFEBDF), // كانت Colors.grey.shade300
+                                        borderRadius:
+                                        BorderRadius.circular(10),
                                       ),
                                       child: _thumb(
                                         item.product.images.isEmpty
@@ -164,169 +185,108 @@ class OrderConfirmationScreen extends StatelessWidget {
                               ],
                             ),
                           ),
+                        ),
+                      ),
 
-                        )),
+                      // الخط الفاصل
+                      Positioned(
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                              left: 16.0, right: 16.0, top: 14),
+                          child: Image.asset(
+                            'assets/images/Line 13.png',
+                            height: 180,
+                          ),
+                        ),
+                      ),
 
-                        Positioned(
-                            child: Padding(
-                              padding: const EdgeInsets.only(left: 16.0,  right: 16.0,top: 14),
-                              child: Image.asset('assets/images/Line 13.png',height: 180,),
-                            )),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                                top: 120.0, left: 12.0, right: 12.0),
-                            child: Container(
-                              child: Column(
+                      // تفاصيل الطلب
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                              top: 120.0, left: 12.0, right: 12.0),
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Order number',
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                          color:
-                                          AppColors.primary.withOpacity(.5),
-                                        ),
-                                      ),
-                                      Text(
-                                        '#${order?.id ?? orderId}',
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                          color:
-                                          AppColors.primary.withOpacity(.5),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(
-                                    height: 12,
-                                  ),
-                                  Row(
-                                    mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Estimated delivery',
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                          color:
-                                          AppColors.primary.withOpacity(.5),
-                                        ),
-                                      ),
-                                      Text(
-                                        DateFormat('EEE, d MMM')
-                                            .format(DateTime.now()),
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                          color:
-                                          AppColors.primary.withOpacity(.5),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(
-                                    height: 12,
-                                  ),
-                                  Row(
-                                    mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Payment',
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                          color:
-                                          AppColors.primary.withOpacity(.5),
-                                        ),
-                                      ),
-                                      Text(
-                                        order?.paymentMethod ?? '-',
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                          color:
-                                          AppColors.primary.withOpacity(.5),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(
-                                    height: 4,
-                                  ),
-                                  Row(
-                                    mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Total',
-                                        style: TextStyle(
-                                            fontSize: 24,
-                                            fontWeight: FontWeight.bold),
-                                      ),
-                                      Text(
-                                        egpPrice(order?.total ?? 0),
-                                        style: TextStyle(
-                                            fontSize: 24,
-                                            fontWeight: FontWeight.bold),
-                                      ),
-                                    ],
+                                  const Text('Order number',
+                                      style: labelStyle),
+                                  Text('#${order?.id ?? orderId}',
+                                      style: valueStyle),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text('Estimated delivery',
+                                      style: labelStyle),
+                                  Text(
+                                    DateFormat('EEE, d MMM')
+                                        .format(DateTime.now()),
+                                    style: valueStyle,
                                   ),
                                 ],
                               ),
-                            ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text('Payment', style: labelStyle),
+                                  Text(order?.paymentMethod ?? '-',
+                                      style: valueStyle),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Total', style: totalLabelStyle),
+                                  Text(egpPrice(order?.total ?? 0),
+                                      style: totalValueStyle),
+                                ],
+                              ),
+                            ],
                           ),
-                        )
-                      ],
-                    ),
-                  )
-
-
-                ],
-              )
-              ,
-              SizedBox(height: 32,),
-              Padding(
-                padding: const EdgeInsets.only(left: 24.0, right: 24.0),
-                child: Container(
-                  child: Column(
-                    children: [
-                      ElevatedButton(
-                        onPressed: () => context.push(AppRoutes.orders),
-                        child: const Text('View my orders'),
-                      ),
-                      const SizedBox(height: 12),
-                      ElevatedButton(
-
-                        onPressed: () => context.go(AppRoutes.home),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.surface,
-                          foregroundColor: AppColors.primary,
                         ),
-                        child:  Text('Continue shopping'),
-
                       ),
                     ],
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 32),
+            Padding(
+              padding: const EdgeInsets.only(left: 24.0, right: 24.0),
+              child: Column(
+                children: [
+                  ElevatedButton(
+                    onPressed: () => context.push(AppRoutes.orders),
+                    child: const Text('View my orders'),
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () => context.go(AppRoutes.home),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: AppColors.primary,
+                    ),
+                    child: const Text('Continue shopping'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-
-
-            ],
-          ),
+            ),
+            const SizedBox(height: 12),
+          ],
         ),
-      );
-
-
+      ),
+    );
   }
 }
