@@ -1,31 +1,51 @@
-// ══════════════════════════════════════════════════════════
-//  الشاشة    : Order Confirmation (تأكيد الطلب)
-//  المسؤول   : معاذ منصور
-//  الـ Branch  : feature/order-confirmation
-//  الملف     : lib/features/order_confirmation/order_confirmation_screen.dart
-// ══════════════════════════════════════════════════════════
-//  المطلوب:
-//    - رسالة نجاح بحركة بسيطة
-//    - رقم الطلب (orderId)
-//    - زر "طلباتي" ← Orders، وزر "الرئيسية" ← Home
-//
-//  قواعد: شغلك جوه فولدر الشاشة بس. ممنوع تعدّل في core/ أو main.dart أو
-//  pubspec.yaml (وليد بس). الألوان من AppColors، والأحجام بـ .w .h .r .sp،
-//  والتنقل من AppRoutes. الطلبات في initState (مش build).
-// ══════════════════════════════════════════════════════════
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:decora/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:decora/core/router/app_router.dart';
 import 'package:decora/core/widgets/placeholder_screen.dart';
+import 'package:decora/providers/orders_provider.dart';
+import 'package:decora/features/cart/cart_screen.dart' show egpPrice;
 
 class OrderConfirmationScreen extends StatelessWidget {
   const OrderConfirmationScreen({super.key, required this.orderId});
 
   final String orderId;
 
+  // صورة مصغرة لمنتج واحد (نفس منطق ProductCard: لينك أو asset)
+  Widget _thumb(String? src) {
+    final placeholder = Container(
+      color: Colors.grey.shade300,
+      child: const Icon(Icons.chair_outlined, color: Colors.grey),
+    );
+
+    if (src == null || src.isEmpty) return placeholder;
+
+    if (src.startsWith('http')) {
+      return CachedNetworkImage(
+        imageUrl: src,
+        fit: BoxFit.cover,
+        placeholder: (_, __) => placeholder,
+        errorWidget: (_, __, ___) => placeholder,
+      );
+    }
+
+    return Image.asset(
+      src,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => placeholder,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // الطلب الحقيقي من OrdersProvider بالـ orderId
+    final orders = context.watch<OrdersProvider>().orders;
+    final order = orders.where((o) => o.id == orderId).firstOrNull;
+
     return
       Scaffold(
         body:
@@ -117,28 +137,32 @@ class OrderConfirmationScreen extends StatelessWidget {
                           ,
                         ),
                         Positioned(child: Padding(
-                          padding: const EdgeInsets.only(top: 14.0 ,left: 14.0),
-                          child: Row(
-                            children: [
-                              Container(
-                                height: 70,
-                                width: 70,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey.shade300,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-
-                              ),SizedBox(width: 12,),
-
-                              Container(
-                                height: 70,
-                                width: 70,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey.shade300,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                            ],
+                          padding: const EdgeInsets.only(top: 14.0 ,left: 14.0, right: 14.0),
+                          // صور المنتجات اللي اختارها من السلة (بعددهم الحقيقي)
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                for (final item in order?.items ?? const [])
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 12.0),
+                                    child: Container(
+                                      height: 70,
+                                      width: 70,
+                                      clipBehavior: Clip.antiAlias,
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey.shade300,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: _thumb(
+                                        item.product.images.isEmpty
+                                            ? null
+                                            : item.product.images.first,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
 
                         )),
@@ -171,7 +195,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        '#DC-2048 1',
+                                        '#${order?.id ?? orderId}',
                                         style: TextStyle(
                                           fontSize: 18,
                                           fontWeight: FontWeight.bold,
@@ -198,7 +222,8 @@ class OrderConfirmationScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        'Thu, 20 Nov',
+                                        DateFormat('EEE, d MMM')
+                                            .format(DateTime.now()),
                                         style: TextStyle(
                                           fontSize: 18,
                                           fontWeight: FontWeight.bold,
@@ -225,7 +250,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        'Card •••• 4242',
+                                        order?.paymentMethod ?? '-',
                                         style: TextStyle(
                                           fontSize: 18,
                                           fontWeight: FontWeight.bold,
@@ -249,7 +274,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                                             fontWeight: FontWeight.bold),
                                       ),
                                       Text(
-                                        'EGP 27,150',
+                                        egpPrice(order?.total ?? 0),
                                         style: TextStyle(
                                             fontSize: 24,
                                             fontWeight: FontWeight.bold),
@@ -263,8 +288,6 @@ class OrderConfirmationScreen extends StatelessWidget {
                         )
                       ],
                     ),
-
-
                   )
 
 
