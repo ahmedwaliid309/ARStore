@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-
+import 'package:decora/providers/products_provider.dart';
 import 'package:decora/core/router/app_router.dart';
 import 'package:decora/core/theme/app_colors.dart';
 import 'package:decora/core/theme/app_theme.dart';
@@ -172,13 +172,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // نفس الـ ProductsFilterSheet المستخدم في Products (بدل النسخة المكررة)
   Future<void> _openFilters() async {
+    final productsProvider = context.read<ProductsProvider>();
     final result = await showModalBottomSheet<FilterOptions>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => ProductsFilterSheet(
-        productCount: MockProducts.all.length,
-        categories: _categories,
+      builder: (context) => ProductsFilterSheet(
+        productsProvider: productsProvider,
+        categories: productsProvider.categories,
       ),
     );
 
