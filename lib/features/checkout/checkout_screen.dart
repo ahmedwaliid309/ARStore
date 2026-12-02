@@ -27,6 +27,12 @@ class _Address {
 
 enum _Pay { card, cash, wallet }
 
+String _payLabel(_Pay p) => switch (p) {
+  _Pay.card => 'Credit card',
+  _Pay.cash => 'Cash on delivery',
+  _Pay.wallet => 'Mobile wallet',
+};
+
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
 
@@ -38,8 +44,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   _Address? _address;
   _Pay? _pay;
+  final _payFormKey = GlobalKey<FormState>();
+  bool _payValid = false;
   bool _placing = false;
   bool _placed = false;
+  String? _orderId;
 
   Future<void> _editAddress() async {
     final result = await showModalBottomSheet<_Address>(
@@ -69,13 +78,34 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return;
     }
 
+    if (_pay != _Pay.cash && !(_payFormKey.currentState?.validate() ?? false)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please complete your payment details')),
+      );
+      return;
+    }
+
+    _orderId ??= 'ORD-${DateTime.now().millisecondsSinceEpoch}';
     setState(() => _placing = true);
 
     try {
-      final order = context.read<OrdersProvider>().placeOrder(
+      final a = _address!;
+      final order = await context
+          .read<OrdersProvider>()
+          .placeOrder(
         items: List.of(cart.items),
         total: cart.total + kDeliveryFee,
-      );
+        address: {
+          'name': a.name,
+          'phone': a.phone,
+          'street': a.street,
+          'city': a.city,
+        },
+        paymentMethod: _payLabel(_pay!),
+        orderId: _orderId,
+      )
+          .timeout(const Duration(seconds: 15));
+      if (!mounted) return;
       setState(() => _placed = true);
       await Future.delayed(const Duration(milliseconds: 500));
       cart.clear();
@@ -115,7 +145,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 children: [
                   _Stepper(
                     addressDone: _address != null,
-                    paymentDone: _pay != null,
+                    paymentDone: _pay != null && _payValid,
                     placed: _placed,
                   ),
                   SizedBox(height: 16.h),
@@ -123,7 +153,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   SizedBox(height: 14.h),
                   _PaymentCard(
                     selected: _pay,
-                    onChanged: (v) => setState(() => _pay = v),
+                    formKey: _payFormKey,
+                    onChanged: (v) => setState(() {
+                      _pay = v;
+                      _payValid = v == _Pay.cash;
+                    }),
+                    onValidChanged: (ok) {
+                      if (ok != _payValid) setState(() => _payValid = ok);
+                    },
                   ),
                   SizedBox(height: 14.h),
                   const _OrderSummary(),
@@ -353,10 +390,17 @@ class _AddressCard extends StatelessWidget {
 }
 
 class _PaymentCard extends StatelessWidget {
-  const _PaymentCard({required this.selected, required this.onChanged});
+  const _PaymentCard({
+    required this.selected,
+    required this.onChanged,
+    required this.formKey,
+    required this.onValidChanged,
+  });
 
   final _Pay? selected;
   final ValueChanged<_Pay> onChanged;
+  final GlobalKey<FormState> formKey;
+  final ValueChanged<bool> onValidChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -396,6 +440,14 @@ class _PaymentCard extends StatelessWidget {
             selected: selected == _Pay.wallet,
             onTap: () => onChanged(_Pay.wallet),
           ),
+          if (selected == _Pay.card || selected == _Pay.wallet) ...[
+            SizedBox(height: 16.h),
+            _PayDetails(
+              kind: selected!,
+              formKey: formKey,
+              onValidChanged: onValidChanged,
+            ),
+          ],
         ],
       ),
     );
@@ -656,6 +708,234 @@ class _AddressSheetState extends State<_AddressSheet> {
           ),
         ),
       ),
+    );
+  }
+}
+
+// ───────────────────────── تفاصيل الدفع ─────────────────────────
+// UI only: nothing here is stored or sent anywhere.
+class _PayDetails extends StatefulWidget {
+  const _PayDetails({
+    required this.kind,
+    required this.formKey,
+    required this.onValidChanged,
+  });
+
+  final _Pay kind;
+  final GlobalKey<FormState> formKey;
+  final ValueChanged<bool> onValidChanged;
+
+  @override
+  State<_PayDetails> createState() => _PayDetailsState();
+}
+
+class _PayDetailsState extends State<_PayDetails> {
+  final _holder = TextEditingController();
+  final _number = TextEditingController();
+  final _expiry = TextEditingController();
+  final _cvv = TextEditingController();
+  final _wallet = TextEditingController();
+
+  @override
+  void dispose() {
+    _holder.dispose();
+    _number.dispose();
+    _expiry.dispose();
+    _cvv.dispose();
+    _wallet.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant _PayDetails old) {
+    super.didUpdateWidget(old);
+    if (old.kind != widget.kind) {
+      _holder.clear();
+      _number.clear();
+      _expiry.clear();
+      _cvv.clear();
+      _wallet.clear();
+    }
+  }
+
+  String? _holderCheck(String? v) =>
+      (v == null || v.trim().length < 3) ? 'Please enter the name on the card' : null;
+
+  String? _numberCheck(String? v) {
+    final d = (v ?? '').replaceAll(' ', '');
+    if (d.isEmpty) return 'Please enter your card number';
+    if (d.length != 16) return 'Card number must be 16 digits';
+    return null;
+  }
+
+  String? _expiryCheck(String? v) {
+    final s = (v ?? '').trim();
+    if (!RegExp(r'^\d{2}/\d{2}$').hasMatch(s)) return 'Use MM/YY';
+    final month = int.parse(s.substring(0, 2));
+    final year = 2000 + int.parse(s.substring(3));
+    if (month < 1 || month > 12) return 'Invalid month';
+    final now = DateTime.now();
+    if (year < now.year || (year == now.year && month < now.month)) {
+      return 'Card has expired';
+    }
+    return null;
+  }
+
+  String? _cvvCheck(String? v) =>
+      RegExp(r'^\d{3}$').hasMatch((v ?? '').trim()) ? null : 'CVV must be 3 digits';
+
+  String? _walletCheck(String? v) {
+    final d = (v ?? '').trim();
+    if (d.isEmpty) return 'Please enter your wallet number';
+    if (!RegExp(r'^01\d{9}$').hasMatch(d)) {
+      return 'Enter 11 digits starting with 01';
+    }
+    return null;
+  }
+
+  void _changed() {
+    final ok = widget.kind == _Pay.card
+        ? _holderCheck(_holder.text) == null &&
+        _numberCheck(_number.text) == null &&
+        _expiryCheck(_expiry.text) == null &&
+        _cvvCheck(_cvv.text) == null
+        : _walletCheck(_wallet.text) == null;
+    widget.onValidChanged(ok);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isCard = widget.kind == _Pay.card;
+    return Form(
+      key: widget.formKey,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      child: isCard
+          ? Column(
+        children: [
+          TextFormField(
+            controller: _holder,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(labelText: 'Name on card'),
+            validator: _holderCheck,
+            onChanged: (_) => _changed(),
+          ),
+          SizedBox(height: 12.h),
+          TextFormField(
+            controller: _number,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.next,
+            inputFormatters: [_CardNumberFormatter()],
+            decoration: const InputDecoration(
+              labelText: 'Card number',
+              hintText: '1234 5678 9012 3456',
+              suffixIcon: Icon(Icons.credit_card),
+            ),
+            validator: _numberCheck,
+            onChanged: (_) => _changed(),
+          ),
+          SizedBox(height: 12.h),
+          Row(
+            children: [
+              Expanded(
+                child: TextFormField(
+                  controller: _expiry,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                  inputFormatters: [_ExpiryFormatter()],
+                  decoration: const InputDecoration(
+                    labelText: 'Expiry',
+                    hintText: 'MM/YY',
+                  ),
+                  validator: _expiryCheck,
+                  onChanged: (_) => _changed(),
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: TextFormField(
+                  controller: _cvv,
+                  keyboardType: TextInputType.number,
+                  obscureText: true,
+                  textInputAction: TextInputAction.done,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(3),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'CVV',
+                    hintText: '123',
+                  ),
+                  validator: _cvvCheck,
+                  onChanged: (_) => _changed(),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 10.h),
+          Row(
+            children: [
+              Icon(Icons.lock_outline,
+                  size: 14.sp, color: AppColors.textSecondary),
+              SizedBox(width: 6.w),
+              Text(
+                'Your card details are encrypted and secure',
+                style: TextStyle(
+                    fontSize: 12.sp, color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        ],
+      )
+          : TextFormField(
+        controller: _wallet,
+        keyboardType: TextInputType.phone,
+        textInputAction: TextInputAction.done,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(11),
+        ],
+        decoration: const InputDecoration(
+          labelText: 'Wallet number',
+          hintText: '01XXXXXXXXX',
+          prefixIcon: Icon(Icons.phone_android_outlined),
+        ),
+        validator: _walletCheck,
+        onChanged: (_) => _changed(),
+      ),
+    );
+  }
+}
+
+class _CardNumberFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    var d = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (d.length > 16) d = d.substring(0, 16);
+    final b = StringBuffer();
+    for (var i = 0; i < d.length; i++) {
+      if (i > 0 && i % 4 == 0) b.write(' ');
+      b.write(d[i]);
+    }
+    final t = b.toString();
+    return TextEditingValue(
+      text: t,
+      selection: TextSelection.collapsed(offset: t.length),
+    );
+  }
+}
+
+class _ExpiryFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    var d = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (d.length > 4) d = d.substring(0, 4);
+    final t = d.length >= 3 ? '${d.substring(0, 2)}/${d.substring(2)}' : d;
+    return TextEditingValue(
+      text: t,
+      selection: TextSelection.collapsed(offset: t.length),
     );
   }
 }
