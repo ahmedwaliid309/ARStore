@@ -23,6 +23,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/settings_provider.dart';
 
 
 class SettingsScreen extends StatefulWidget {
@@ -34,10 +35,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
 
-  bool isDarkMode = false;
-  bool isNotificationsEnabled = false;
-  bool saveAR = false;
-  bool isEnglish = true;
   String selectedUnit = 'CM';
   List<String> units = ['CM', 'M', 'IN'];
 
@@ -52,6 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 28.h,
               children: [
+                // ───────────────────────── header ─────────────────────────
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -78,9 +76,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     SizedBox(width: 40.w,height: 40.h,)
                   ],
                 ),
+                // ────────────────────
                 Column(
                   spacing: 16.h,
                   children: [
+                    // ───────────────────────── Appearance ─────────────────────────
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 10.h,
@@ -133,17 +133,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         ],
                                       ),
                                       Switch(
-                                        value: isDarkMode,
+                                        value: context.watch<SettingsProvider>().darkMode,
                                         activeTrackColor: AppColors.primary,
-                                        inactiveThumbColor: Colors.white,
+                                        inactiveThumbColor: AppColors.surface,
                                         inactiveTrackColor: Color(0xFFE0D8C8),
                                         trackOutlineColor: WidgetStateProperty.all(
                                           Colors.transparent,
                                         ),
                                         onChanged: (value) {
-                                          setState(() {
-                                            isDarkMode = value;
-                                          });
+                                          context.read<SettingsProvider>().setDarkMode(value);
                                         },
                                       ),
                                     ],
@@ -197,7 +195,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         child: Stack(
                                           children: [
                                             AnimatedAlign(
-                                              alignment: isEnglish
+                                              alignment: context.watch<SettingsProvider>().language == 'en'
                                                   ? Alignment.centerLeft
                                                   : Alignment.centerRight,
                                               duration: Duration(milliseconds: 40),
@@ -219,7 +217,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                           'English',
                                                           textAlign: TextAlign.center,
                                                           style: TextStyle(
-                                                            color: isEnglish
+                                                            color: context.watch<SettingsProvider>().language == 'en'
                                                                 ?AppColors.surface
                                                                 :AppColors.textPrimary,
                                                             fontSize: 14.sp,
@@ -228,9 +226,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                           ),
                                                         ),
                                                       ),
-                                                      onTap: () => setState(() {
-                                                        isEnglish = true;
-                                                      }),
+                                                      onTap: () => context.read<SettingsProvider>().setLanguage('en')
                                                     )
                                                 ),
                                                 Expanded(
@@ -240,18 +236,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                           'العربية',
                                                           textAlign: TextAlign.center,
                                                           style: TextStyle(
-                                                            color: isEnglish
-                                                                ?AppColors.textPrimary
-                                                                :AppColors.surface,
+                                                            color: context.watch<SettingsProvider>().language == 'ar'
+                                                                ?AppColors.surface
+                                                                :AppColors.textPrimary,
                                                             fontSize: 14.sp,
                                                             fontFamily: 'Inter',
                                                             fontWeight: FontWeight.w600,
                                                           ),
                                                         ),
                                                       ),
-                                                      onTap: () => setState(() {
-                                                        isEnglish = false;
-                                                      }),
+                                                      onTap: () => context.read<SettingsProvider>().setLanguage('ar')
                                                     )
                                                 ),
                                               ],
@@ -267,6 +261,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         )
                       ],
                     ),
+                    // ───────────────────────── AR EXPERIENCE ─────────────────────────
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 10.h,
@@ -319,17 +314,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         ],
                                       ),
                                       Switch(
-                                        value: saveAR,
+                                        value: context.watch<SettingsProvider>().saveArShots,
                                         activeTrackColor: AppColors.primary,
-                                        inactiveThumbColor: Colors.white,
+                                        inactiveThumbColor: AppColors.surface,
                                         inactiveTrackColor: Color(0xFFE0D8C8),
                                         trackOutlineColor: WidgetStateProperty.all(
                                           Colors.transparent,
                                         ),
                                         onChanged: (value) {
-                                          setState(() {
-                                            saveAR = value;
-                                          });
+                                          context.read<SettingsProvider>().setSaveArShots(value);
                                         },
                                       ),
                                     ],
@@ -396,6 +389,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         )
                       ],
                     ),
+                    // ───────────────────────── GENERAL ─────────────────────────
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 10.h,
@@ -448,17 +442,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         ],
                                       ),
                                       Switch(
-                                        value: isNotificationsEnabled,
+                                        value: context.watch<SettingsProvider>().notifications,
                                         activeTrackColor: AppColors.primary,
-                                        inactiveThumbColor: Colors.white,
+                                        inactiveThumbColor: AppColors.surface,
                                         inactiveTrackColor: Color(0xFFE0D8C8),
                                         trackOutlineColor: WidgetStateProperty.all(
                                           Colors.transparent,
                                         ),
                                         onChanged: (value) {
-                                          setState(() {
-                                            isNotificationsEnabled = value;
-                                          });
+                                          context.read<SettingsProvider>().setNotifications(value);
                                         },
                                       ),
                                     ],
@@ -522,11 +514,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ],
                 ),
+                // ───────────────────────── logout ─────────────────────────
                 ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.surface,
                       side: const BorderSide(
-                        color: Color(0xFF9D1313),
+                        color: AppColors.error,
                         width: 1,
                       ),
                       shape: RoundedRectangleBorder(
@@ -544,12 +537,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       spacing: 10,
                       children: [
-                        Icon(Icons.logout, size: 23.34.w,color: Color(0xFF9D1313),),
+                        Icon(Icons.logout, size: 23.34.w,color: AppColors.error,),
                         Text(
                           'Log out',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Color(0xFF9D1313),
+                            color: AppColors.error,
                             fontSize: 18,
                             fontFamily: 'Inter',
                             fontWeight: FontWeight.w600,
@@ -568,14 +561,3 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 }
-
-
-
-
-/*actions: [
-        ElevatedButton(
-          onPressed: () => context.go(AppRoutes.auth),
-          child: const Text('تسجيل خروج (تجريبي)'),
-        ),
-        const SizedBox(height: 12),
-      ], */
