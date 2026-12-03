@@ -94,9 +94,9 @@ class _CartItemTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return Dismissible(
-      key: ValueKey(p.id),
+      key: ValueKey('${p.id}|${item.color}'),
       direction: DismissDirection.endToStart,
-      onDismissed: (_) => cart.remove(p.id),
+      onDismissed: (_) => cart.remove(p.id, color: item.color),
       background: Container(
         alignment: Alignment.centerRight,
         padding: EdgeInsets.only(right: 24.w),
@@ -130,7 +130,7 @@ class _CartItemTile extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 2.h),
-                  _ItemMeta(product: p),
+                  _ItemMeta(product: p, color: item.color),
                   SizedBox(height: 6.h),
                   Text(
                     egpPrice(p.price),
@@ -146,8 +146,10 @@ class _CartItemTile extends StatelessWidget {
             SizedBox(width: 8.w),
             _QtyControls(
               quantity: item.quantity,
-              onAdd: () => cart.setQuantity(p.id, item.quantity + 1),
-              onRemove: () => cart.setQuantity(p.id, item.quantity - 1),
+              onAdd: () =>
+                  cart.setQuantity(p.id, item.quantity + 1, color: item.color),
+              onRemove: () =>
+                  cart.setQuantity(p.id, item.quantity - 1, color: item.color),
             ),
           ],
         ),
@@ -157,16 +159,18 @@ class _CartItemTile extends StatelessWidget {
 }
 
 class _ItemMeta extends StatelessWidget {
-  const _ItemMeta({required this.product});
+  const _ItemMeta({required this.product, this.color});
 
   final Product product;
+  final String? color;
 
   @override
   Widget build(BuildContext context) {
     final p = product;
-    final colorName = p.colors.isEmpty
-        ? null
-        : _colorNames[p.colors.first.replaceAll('#', '').toUpperCase()];
+    // اللون اللي العميل اختاره، ولو مفيش (سلة قديمة) أول لون للمنتج.
+    final hex = color ?? (p.colors.isEmpty ? null : p.colors.first);
+    final colorName =
+    hex == null ? null : _colorNames[hex.replaceAll('#', '').toUpperCase()];
     final parts = <String>[
       if (colorName != null) colorName,
       if (p.widthCm > 0) '${p.widthCm.round()} cm' else p.category,
@@ -175,12 +179,12 @@ class _ItemMeta extends StatelessWidget {
 
     return Row(
       children: [
-        if (p.colors.isNotEmpty) ...[
+        if (hex != null) ...[
           Container(
             width: 12.w,
             height: 12.w,
             decoration: BoxDecoration(
-              color: p.colors.first.toColor(),
+              color: hex.toColor(),
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.border),
             ),
