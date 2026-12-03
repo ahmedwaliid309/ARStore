@@ -8,11 +8,40 @@ import 'package:decora/core/router/app_router.dart';
 import 'package:decora/core/theme/app_colors.dart';
 import 'package:decora/core/theme/app_theme.dart';
 import 'package:decora/core/utils/formatters.dart';
-import 'package:decora/data/mock_products.dart';
+import 'package:decora/core/widgets/state_views.dart';
 import 'package:decora/data/models/product.dart';
+import 'package:decora/data/product_repository.dart';
 import 'package:decora/features/products/widgets/products_filter_sheet.dart';
 import 'package:decora/providers/auth_provider.dart';
 import 'package:decora/providers/favorites_provider.dart';
+
+/// صورة المنتج: asset محلي أو رابط، ولو مفيش صورة بيعرض أيقونة بديلة.
+Widget _productImage(Product product, {double iconSize = 40}) {
+  final placeholder = Icon(
+    Icons.chair_outlined,
+    size: iconSize.sp,
+    color: AppColors.textSecondary,
+  );
+
+  if (product.images.isEmpty) return Center(child: placeholder);
+
+  final src = product.images.first;
+
+  if (src.startsWith('http')) {
+    return CachedNetworkImage(
+      imageUrl: src,
+      fit: BoxFit.cover,
+      placeholder: (_, __) => Center(child: placeholder),
+      errorWidget: (_, __, ___) => Center(child: placeholder),
+    );
+  }
+
+  return Image.asset(
+    src,
+    fit: BoxFit.cover,
+    errorBuilder: (_, __, ___) => Center(child: placeholder),
+  );
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -27,14 +56,59 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int selectedIndex = 0;
 
+  List<Product> _all = [];
+  bool _loading = true;
+  bool _error = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = false;
+    });
+    try {
+      final list = await context.read<ProductRepository>().all();
+      if (!mounted) return;
+      setState(() {
+        _all = list;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = true;
+        _loading = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final userName = context.watch<AuthProvider>().userName;
     final favorites = context.watch<FavoritesProvider>();
 
-    // الداتا من MockProducts بدل الكروت الثابتة
-    final featured = MockProducts.all.take(4).toList();
-    final bestSellers = MockProducts.all.skip(4).take(4).toList();
+    if (_loading) {
+      return const Scaffold(
+        backgroundColor: AppColors.background,
+        body: LoadingView(),
+      );
+    }
+    if (_error) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: ErrorView(message: "Couldn't load products", onRetry: _load),
+      );
+    }
+
+    // الداتا من Firestore عن طريق ProductRepository
+    final featured = _all.take(4).toList();
+    final bestSellers = _all.skip(4).take(4).toList();
+    final recommended = _all.skip(8).take(3).toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -58,7 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _productsRow(bestSellers, favorites),
               SizedBox(height: 20.h),
               _sectionHeader('Recommended for you'),
-              _recommended(),
+              _recommended(recommended),
             ],
           ),
         ),
@@ -108,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
               // السلة: تاب السلة
               _circleIcon(
                 Icons.shopping_cart_outlined,
-                    () => context.go(AppRoutes.cart),
+                () => context.go(AppRoutes.cart),
               ),
             ],
           ),
@@ -214,7 +288,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () => context.push(
-                        AppRoutes.arPath(MockProducts.all.first.id),
+                        AppRoutes.arPath(_all.isNotEmpty ? _all.first.id : '1'),
                       ),
                       child: const SizedBox.expand(),
                     ),
@@ -239,11 +313,15 @@ class _HomeScreenState extends State<HomeScreen> {
             Padding(
               padding: EdgeInsets.only(right: 10.w),
               child: GestureDetector(
-                onTap: () {
-                  setState(() => selectedIndex = i);
-                  if (i != 0) {
-                    context.push(AppRoutes.products, extra: _categories[i]);
+                onTap: () async {
+                  if (i == 0) {
+                    setState(() => selectedIndex = 0);
+                    return;
                   }
+                  setState(() => selectedIndex = i);
+                  await context.push(AppRoutes.products, extra: _categories[i]);
+                  // لما يرجع من صفحة Products نرجّع التحديد لـ All
+                  if (mounted) setState(() => selectedIndex = 0);
                 },
                 child: Container(
                   height: 45.h,
@@ -393,7 +471,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ───────────────────────── Recommended ─────────────────────────
-  Widget _recommended() {
+  Widget _recommended(List<Product> products) {
+    if (products.isEmpty) return const SizedBox.shrink();
+
     return Container(
       margin: EdgeInsets.all(16.w),
       padding: EdgeInsets.all(16.w),
@@ -403,50 +483,30 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Column(
         children: [
-          _recommendedTile(
-            id: '4',
-            image: 'assets/images/green chair.png',
-            name: 'Noma Lounge Chair',
-            price: 'EGP 6,900',
-          ),
-          Divider(height: 32.h),
-          _recommendedTile(
-            id: '15',
-            image: 'assets/images/Generated Image.png',
-            name: 'Sora Reading Chair',
-            price: 'EGP 18,500',
-          ),
-          Divider(height: 32.h),
-          _recommendedTile(
-            id: '17',
-            image: 'assets/images/white chair.png',
-            name: 'Elara Accent Chair',
-            price: 'EGP 6,900',
-          ),
+          for (var i = 0; i < products.length; i++) ...[
+            if (i > 0) Divider(height: 32.h),
+            _recommendedTile(products[i]),
+          ],
         ],
       ),
     );
   }
 
-  Widget _recommendedTile({
-    required String id,
-    required String image,
-    required String name,
-    required String price,
-  }) {
+  Widget _recommendedTile(Product product) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => context.push(AppRoutes.productPath(id)),
+      onTap: () => context.push(AppRoutes.productPath(product.id)),
       child: Row(
         children: [
           Container(
             width: 100.w,
             height: 100.w,
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: AppColors.border,
+              color: AppColors.chip,
               borderRadius: BorderRadius.circular(16.r),
             ),
-            child: Image.asset(image),
+            child: _productImage(product),
           ),
           SizedBox(width: 16.w),
           Expanded(
@@ -458,10 +518,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(color: AppColors.success, fontSize: 12.sp),
                 ),
                 SizedBox(height: 4.h),
-                Text(name, style: TextStyle(fontSize: 18.sp)),
+                Text(
+                  product.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 18.sp),
+                ),
                 SizedBox(height: 4.h),
                 Text(
-                  price,
+                  Formatters.price(product.price),
                   style: TextStyle(color: AppColors.success, fontSize: 16.sp),
                 ),
               ],
@@ -512,7 +577,7 @@ class _HomeProductCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    _image(),
+                    _productImage(product),
                     PositionedDirectional(
                       top: 6.h,
                       end: 6.w,
@@ -627,33 +692,6 @@ class _HomeProductCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _image() {
-    final placeholder = Icon(
-      Icons.chair_outlined,
-      size: 40.sp,
-      color: AppColors.textSecondary,
-    );
-
-    if (product.images.isEmpty) return Center(child: placeholder);
-
-    final src = product.images.first;
-
-    if (src.startsWith('http')) {
-      return CachedNetworkImage(
-        imageUrl: src,
-        fit: BoxFit.cover,
-        placeholder: (_, __) => Center(child: placeholder),
-        errorWidget: (_, __, ___) => Center(child: placeholder),
-      );
-    }
-
-    return Image.asset(
-      src,
-      fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Center(child: placeholder),
     );
   }
 }
