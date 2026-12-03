@@ -1,44 +1,155 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:decora/core/router/app_router.dart';
+import 'package:decora/core/theme/app_colors.dart';
 
-/// الـ Bottom Navigation (4 تابات).
-/// ⚠️ TODO(وليد + إيمان): الأيقونات والأسماء والشكل تتطابق مع Figma.
-/// ترتيب الـ destinations لازم يطابق ترتيب الـ Branches في app_router.dart.
+class _NavItem {
+  const _NavItem(this.icon, this.label, this.branch);
+
+  final IconData icon;
+  final String label;
+
+  /// رقم الـ Branch في app_router.dart (null = مفيش Branch، زي الـ AR)
+  final int? branch;
+}
+
+/// Bottom Navigation بشكل Figma:
+/// التاب المختار = دايرة خضرا فيها الأيقونة بيضا، وباقي التابات رمادي.
 class MainShell extends StatelessWidget {
   const MainShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
+  /// خليها true لما شاشة الـ AR تبقى جاهزة. لحد وقتها بيظهر "AR قريباً".
+  static const bool _arEnabled = false;
+
+  // ترتيب branch لازم يطابق app_router.dart:
+  // 0 = Home, 1 = Favorites, 2 = Cart, 3 = Profile
+  static const _items = [
+    _NavItem(Icons.home_outlined, 'Home', 0),
+    _NavItem(Icons.favorite_border, 'Favorites', 1),
+    _NavItem(Icons.view_in_ar_outlined, 'AR', null),
+    _NavItem(Icons.shopping_cart_outlined, 'Cart', 2),
+    _NavItem(Icons.person_outline, 'Profile', 3),
+  ];
+
+  void _onTap(BuildContext context, _NavItem item) {
+    if (item.branch == null) {
+      if (_arEnabled) {
+        context.push(AppRoutes.arPath('1')); // TODO: اختيار المنتج الحقيقي
+      } else {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(content: Text('AR coming soon')));
+      }
+      return;
+    }
+    navigationShell.goBranch(
+      item.branch!,
+      initialLocation: item.branch == navigationShell.currentIndex,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (i) => navigationShell.goBranch(
-          i,
-          initialLocation: i == navigationShell.currentIndex,
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.textPrimary.withValues(alpha: 0.06),
+              blurRadius: 16,
+              offset: const Offset(0, -4),
+            ),
+          ],
         ),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'الرئيسية',
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 78.h,
+            child: Row(
+              children: [
+                for (final item in _items)
+                  Expanded(
+                    child: _NavButton(
+                      item: item,
+                      selected: item.branch != null &&
+                          item.branch == navigationShell.currentIndex,
+                      onTap: () => _onTap(context, item),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.favorite_border),
-            selectedIcon: Icon(Icons.favorite),
-            label: 'المفضلة',
+        ),
+      ),
+    );
+  }
+}
+
+class _NavButton extends StatelessWidget {
+  const _NavButton({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _NavItem item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const duration = Duration(milliseconds: 220);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          AnimatedPositioned(
+            duration: duration,
+            curve: Curves.easeOut,
+            left: 0,
+            right: 0,
+            top: selected ? 2.h : 10.h,
+            child: Center(
+              child: AnimatedContainer(
+                duration: duration,
+                width: 52.r,
+                height: 52.r,
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.primary : Colors.transparent,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  item.icon,
+                  size: 26.sp,
+                  color: selected
+                      ? AppColors.onPrimary
+                      : AppColors.textSecondary,
+                ),
+              ),
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.shopping_bag_outlined),
-            selectedIcon: Icon(Icons.shopping_bag),
-            label: 'السلة',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'حسابي',
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 6.h,
+            child: Text(
+              item.label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                color: selected
+                    ? AppColors.textPrimary
+                    : AppColors.textSecondary,
+              ),
+            ),
           ),
         ],
       ),
