@@ -83,7 +83,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     }
   }
 
-  // ───────────────────────── helpers ─────────────────────────
 
   /// صورة المنتج: asset محلي أو رابط http، ولو مفيش صورة بيعرض رسالة.
   Widget _buildImage(Product product) {
