@@ -38,7 +38,9 @@ class CartScreen extends StatelessWidget {
     final cart = context.watch<CartProvider>();
 
     Widget body;
-    if (cart.isEmpty) {
+    if (cart.loading) {
+      body = const LoadingView();
+    } else if (cart.isEmpty) {
       body = EmptyView(
         icon: Icons.shopping_bag_outlined,
         title: 'Your cart is empty',

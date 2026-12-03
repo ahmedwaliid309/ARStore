@@ -11,6 +11,8 @@ class Product {
     this.depthCm = 0,
     this.colors = const [],
     this.modelUrl,
+    this.isFeatured = false,
+    this.isBestSeller = false,
   });
 
   final String id;
@@ -18,6 +20,7 @@ class Product {
   final double price;
   final String category;
   final String description;
+
 
   /// روابط أو مسارات assets للصور
   final List<String> images;
@@ -32,6 +35,8 @@ class Product {
 
   /// رابط أو مسار مجسم .glb للـ AR (لسه مؤجل)
   final String? modelUrl;
+  final bool isFeatured;
+  final bool isBestSeller;
 
   factory Product.fromJson(Map<String, dynamic> j) => Product(
         id: j['id'].toString(),
@@ -45,6 +50,8 @@ class Product {
         depthCm: (j['depthCm'] as num?)?.toDouble() ?? 0,
         colors: (j['colors'] as List?)?.cast<String>() ?? const [],
         modelUrl: j['modelUrl'] as String?,
+    isFeatured: j['isFeatured'] == true,
+    isBestSeller: j['isBestSeller'] == true,
       );
 
   Map<String, dynamic> toJson() => {
@@ -59,6 +66,9 @@ class Product {
         'depthCm': depthCm,
         'colors': colors,
         'modelUrl': modelUrl,
+    'isFeatured': isFeatured,
+    'isBestSeller': isBestSeller,
+
       };
 
   @override

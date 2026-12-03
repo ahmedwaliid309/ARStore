@@ -27,6 +27,12 @@ class _Address {
 
 enum _Pay { card, cash, wallet }
 
+String _payLabel(_Pay p) => switch (p) {
+  _Pay.card => 'Credit card',
+  _Pay.cash => 'Cash on delivery',
+  _Pay.wallet => 'Mobile wallet',
+};
+
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
 
@@ -40,6 +46,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   _Pay? _pay;
   bool _placing = false;
   bool _placed = false;
+  String? _orderId;
 
   Future<void> _editAddress() async {
     final result = await showModalBottomSheet<_Address>(
@@ -69,13 +76,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return;
     }
 
+    _orderId ??= 'ORD-${DateTime.now().millisecondsSinceEpoch}';
     setState(() => _placing = true);
 
     try {
-      final order = context.read<OrdersProvider>().placeOrder(
+      final a = _address!;
+      final order = await context
+          .read<OrdersProvider>()
+          .placeOrder(
         items: List.of(cart.items),
         total: cart.total + kDeliveryFee,
-      );
+        address: {
+          'name': a.name,
+          'phone': a.phone,
+          'street': a.street,
+          'city': a.city,
+        },
+        paymentMethod: _payLabel(_pay!),
+        orderId: _orderId,
+      )
+          .timeout(const Duration(seconds: 15));
+      if (!mounted) return;
       setState(() => _placed = true);
       await Future.delayed(const Duration(milliseconds: 500));
       cart.clear();
