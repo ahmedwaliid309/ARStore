@@ -22,7 +22,7 @@ import 'firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await seedProducts(overwriteExisting: true);
+  // await seedProducts(overwriteExisting: true);
   final list = await ProductRepository().all();
 debugPrint('PRODUCTS: ${list.length} | images: ${list.first.images}');
   runApp(
