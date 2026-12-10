@@ -39,6 +39,7 @@ class MockProducts {
       heightCm: 45,
       depthCm: 80,
       colors: ['#C98B5B', '#FFFFFF'],
+      modelUrl: 'https://decora-ae6a4.web.app/models/3.glb',
     ),
     Product(
       id: '4',
@@ -50,6 +51,7 @@ class MockProducts {
       heightCm: 90,
       depthCm: 50,
       colors: ['#2F5D50', '#C98B5B'],
+      modelUrl: 'https://decora-ae6a4.web.app/models/4.glb',
     ),
     Product(
       id: '5',
@@ -61,6 +63,7 @@ class MockProducts {
       heightCm: 160,
       depthCm: 35,
       colors: ['#1F2421', '#C98B5B'],
+      modelUrl: 'https://decora-ae6a4.web.app/models/5.glb',
     ),
     Product(
       id: '6',
@@ -138,6 +141,7 @@ class MockProducts {
       heightCm: 95,
       depthCm: 205,
       colors: ['#6B4F3A', '#C98B5B'],
+      modelUrl: 'https://decora-ae6a4.web.app/models/12.glb',
     ),
     Product(
       id: '13',
@@ -171,6 +175,7 @@ class MockProducts {
       heightCm: 110,
       depthCm: 60,
       colors: ['#1F2421', '#9AA0A6'],
+      modelUrl: 'https://decora-ae6a4.web.app/models/15.glb',
     ),
     Product(
       id: '16',
@@ -204,6 +209,7 @@ class MockProducts {
       heightCm: 45,
       depthCm: 25,
       colors: ['#C98B5B', '#FFFFFF'],
+      modelUrl: 'https://decora-ae6a4.web.app/models/18.glb',
     ),
     Product(
       id: '19',
