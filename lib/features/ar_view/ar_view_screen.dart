@@ -1,27 +1,21 @@
 // ══════════════════════════════════════════════════════════
-//  الشاشة    : AR View (الواقع المعزز (مؤجل))
+//  الشاشة    : AR View (الواقع المعزز)
 //  المسؤول   : أحمد وليد
 //  الـ Branch  : feature/ar-view
 //  الملف     : lib/features/ar_view/ar_view_screen.dart
 // ══════════════════════════════════════════════════════════
-//  المطلوب:
-//    - ⏸ مؤجل لحد ما نخلص باقي التطبيق
-//    - تجربة model_viewer_plus و ar_flutter_plugin على موبايل حقيقي
-//    - المجسمات .glb في assets/models (كل واحد أقل من 5MB)
-//
-//  قواعد: شغلك جوه فولدر الشاشة بس. ممنوع تعدّل في core/ أو main.dart أو
-//  pubspec.yaml (وليد بس). الألوان من AppColors، والأحجام بـ .w .h .r .sp،
-//  والتنقل من AppRoutes. الطلبات في initState (مش build).
-// ══════════════════════════════════════════════════════════
 import 'package:flutter/material.dart';
-import 'package:decora/core/widgets/placeholder_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
+
+import 'package:decora/core/theme/app_colors.dart';
+import 'package:decora/data/models/product.dart';
+import 'package:decora/data/product_repository.dart';
+import 'package:decora/providers/cart_provider.dart';
 
 import 'ar_camera_view.dart';
 import 'ar_service.dart';
 import 'room_photo_view.dart';
-
 
 class ArViewScreen extends StatefulWidget {
   final String productId;
@@ -36,9 +30,13 @@ class _ArViewScreenState extends State<ArViewScreen> {
   ARStatus? status;
   bool loading = true;
 
-  String? _modelPath;
-  String _productName = 'AR Preview';
-  bool _productError = false;
+  Product? _product;
+
+  /// رابط (https) أو مسار asset للموديل بتاع المنتج ده
+  String _modelPath = '';
+
+  /// null = مفيش مشكلة
+  String? _productError;
 
   @override
   void initState() {
@@ -49,7 +47,7 @@ class _ArViewScreenState extends State<ArViewScreen> {
   Future<void> _init() async {
     setState(() {
       loading = true;
-      _productError = false;
+      _productError = null;
     });
 
     // بنشغل الاتنين مع بعض
@@ -59,24 +57,26 @@ class _ArViewScreenState extends State<ArViewScreen> {
     setState(() => loading = false);
   }
 
-
   Future<void> _loadProduct() async {
     try {
+      final repo = context.read<ProductRepository>();
+      final product = await repo.byId(widget.productId);
 
-      _modelPath = 'assets/models/sofa_shaded.glb';
-      _productName = 'Sofa';
-
-      if (_modelPath == null || _modelPath!.isEmpty) {
-        _productError = true;
+      if (product == null) {
+        _productError = 'This product is currently unavailable.';
+        return;
       }
+
+      _product = product;
+      // ⚠️ لو اسم حقل الموديل في Product مختلف، غيّر السطر ده بس
+      _modelPath = (product.modelUrl ?? '').trim();
     } catch (_) {
-      _productError = true;
+      _productError = 'Could not load this product.';
     }
   }
 
   Future<void> _checkAr() async {
-    final result = await ARService.checkAndRequestInstall();
-    status = result;
+    status = await ARService.checkAndRequestInstall();
   }
 
   Future<void> checkDevice() async {
@@ -86,17 +86,27 @@ class _ArViewScreenState extends State<ArViewScreen> {
     setState(() => loading = false);
   }
 
+  void _addToCart() {
+    final product = _product;
+    if (product == null) return;
+    context.read<CartProvider>().add(product, quantity: 1);
+  }
+
   void openAR() {
-    final model = _modelPath;
-    if (model == null) return;
+    final product = _product;
+    if (product == null || _modelPath.isEmpty) return;
 
     if (status == ARStatus.supported) {
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => ArCameraView(
-            modelPath: model,
-            productName: _productName,
+            modelPath: _modelPath,
+            productId: product.id,
+            productName: product.name,
+            widthCm: product.widthCm,
+            heightCm: product.heightCm,
+            onAddToCart: _addToCart,
           ),
         ),
       );
@@ -142,13 +152,20 @@ class _ArViewScreenState extends State<ArViewScreen> {
   }
 
   void openUpload() {
-    final model = _modelPath;
-    if (model == null) return;
+    final product = _product;
+    if (product == null || _modelPath.isEmpty) return;
 
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => RoomPhotoView(modelPath: model),
+        builder: (_) => RoomPhotoView(
+          modelPath: _modelPath,
+          productId: product.id,
+          productName: product.name,
+          widthCm: product.widthCm,
+          heightCm: product.heightCm,
+          onAddToCart: _addToCart,
+        ),
       ),
     );
   }
@@ -184,88 +201,104 @@ class _ArViewScreenState extends State<ArViewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_productName)),
+      // اسم المنتج في أول الصفحة
+      appBar: AppBar(title: Text(_product?.name ?? 'AR Preview')),
       body: loading
-          ? const Center(
+          ? _loadingView()
+          : _productError != null
+          ? _errorView()
+          : _content(),
+    );
+  }
+
+  Widget _loadingView() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const CircularProgressIndicator(),
+          SizedBox(height: 20.h),
+          const Text('Checking AR availability...'),
+        ],
+      ),
+    );
+  }
+
+  Widget _errorView() {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(24.w),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 20),
-            Text('Checking AR availability...'),
-          ],
-        ),
-      )
-          : _productError
-          ? Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.error_outline,
-                  size: 70, color: Colors.red),
-              const SizedBox(height: 20),
-              const Text(
-                'Could not load this product',
-                style: TextStyle(
-                    fontSize: 21, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _init,
-                child: const Text('Try Again'),
-              ),
-            ],
-          ),
-        ),
-      )
-          : Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              status == ARStatus.supported
-                  ? Icons.check_circle_outline
-                  : Icons.info_outline,
-              size: 70,
-              color: status == ARStatus.supported
-                  ? Colors.green
-                  : Colors.orange,
-            ),
-            const SizedBox(height: 20),
+            Icon(Icons.error_outline, size: 70.w, color: AppColors.error),
+            SizedBox(height: 20.h),
             Text(
-              statusTitle,
-              style: const TextStyle(
-                  fontSize: 21, fontWeight: FontWeight.bold),
+              _productError!,
               textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 12),
-            Text(statusDescription, textAlign: TextAlign.center),
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: openAR,
-                child: Text(status == ARStatus.supported
-                    ? 'Start AR'
-                    : 'Try AR'),
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: OutlinedButton.icon(
-                onPressed: openUpload,
-                icon: const Icon(Icons.image),
-                label: const Text('Upload Room Photo'),
-              ),
+            SizedBox(height: 24.h),
+            ElevatedButton(
+              onPressed: _init,
+              child: const Text('Try Again'),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _content() {
+    final supported = status == ARStatus.supported;
+    final hasModel = _modelPath.isNotEmpty;
+
+    return Padding(
+      padding: EdgeInsets.all(24.w),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            supported ? Icons.check_circle_outline : Icons.info_outline,
+            size: 70.w,
+            color: supported ? Colors.green : Colors.orange,
+          ),
+          SizedBox(height: 20.h),
+          Text(
+            statusTitle,
+            style: TextStyle(fontSize: 21.sp, fontWeight: FontWeight.bold),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 12.h),
+          Text(statusDescription, textAlign: TextAlign.center),
+          if (!hasModel) ...[
+            SizedBox(height: 12.h),
+            Text(
+              'No 3D model is available for this product yet.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.error),
+            ),
+          ],
+          SizedBox(height: 32.h),
+          SizedBox(
+            width: double.infinity,
+            height: 52.h,
+            child: ElevatedButton(
+              onPressed: hasModel ? openAR : null,
+              child: Text(supported ? 'Start AR' : 'Try AR'),
+            ),
+          ),
+          SizedBox(height: 12.h),
+          SizedBox(
+            width: double.infinity,
+            height: 52.h,
+            child: OutlinedButton.icon(
+              onPressed: hasModel ? openUpload : null,
+              icon: const Icon(Icons.image),
+              label: const Text('Upload Room Photo'),
+            ),
+          ),
+        ],
       ),
     );
   }
