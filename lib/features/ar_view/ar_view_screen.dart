@@ -69,9 +69,7 @@ class _ArViewScreenState extends State<ArViewScreen> {
 
       _product = product;
       // ⚠️ لو اسم حقل الموديل في Product مختلف، غيّر السطر ده بس
-      _modelPath = (product.modelUrl ?? '')
-          .trim()
-          .replaceFirst('https://decora-ae6a4.web.app/', 'assets/');
+      _modelPath = (product.modelUrl ?? '').trim();
     } catch (_) {
       _productError = 'Could not load this product.';
     }
@@ -208,8 +206,8 @@ class _ArViewScreenState extends State<ArViewScreen> {
       body: loading
           ? _loadingView()
           : _productError != null
-          ? _errorView()
-          : _content(),
+              ? _errorView()
+              : _content(),
     );
   }
 
