@@ -26,7 +26,8 @@
       {
         "source": "/models/**",
         "headers": [
-          { "key": "Access-Control-Allow-Origin", "value": "*" }
+          { "key": "Access-Control-Allow-Origin", "value": "*" },
+          { "key": "Cache-Control", "value": "no-cache" }
         ]
       }
     ]

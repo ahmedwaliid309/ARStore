@@ -206,8 +206,8 @@ class _ArViewScreenState extends State<ArViewScreen> {
       body: loading
           ? _loadingView()
           : _productError != null
-          ? _errorView()
-          : _content(),
+              ? _errorView()
+              : _content(),
     );
   }
 

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -42,7 +41,6 @@ class RoomPhotoView extends StatefulWidget {
 
 class _RoomPhotoViewState extends State<RoomPhotoView> {
   static const double _modelSize = 380;
-  static const double _handleSize = 42;
 
   final ImagePicker _picker = ImagePicker();
   File? _roomImage;
@@ -55,30 +53,13 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
   bool _flash = false;
   ArUnit? _unit;
 
-  dynamic _web; // WebViewController بتاع model_viewer_plus
-  Timer? _poll;
+  dynamic _web; // WebViewController of model_viewer_plus
 
-  // المقبض بيظهر وقت اللمس/التحريك ويختفي بعد لحظات من ترك الإصبع
-  bool _showHandle = false;
-  Timer? _hideTimer;
-  int _touches = 0;
-
-  void _touchDown() {
-    _touches++;
-    _hideTimer?.cancel();
-    if (!_showHandle) setState(() => _showHandle = true);
-  }
-
-  void _touchUp() {
-    _touches = (_touches - 1).clamp(0, 10);
-    if (_touches > 0) return;
-    _hideTimer?.cancel();
-    _hideTimer = Timer(const Duration(milliseconds: 900), () {
-      if (mounted) setState(() => _showHandle = false);
-    });
-  }
-  double? _initialRadius; // مسافة الكاميرا الأولية (أساس حساب المقاس)
-  double? _radius; // مسافة الكاميرا الحالية (الزوم)
+  // Model size = _modelSize * _scale (pinch to resize)
+  double _scale = 1.0;
+  double _baseScale = 1.0;
+  double _angle = 0; // model rotation in degrees (0..360)
+  double get _boxSize => _modelSize * _scale;
 
   @override
   void initState() {
@@ -88,8 +69,6 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
 
   @override
   void dispose() {
-    _poll?.cancel();
-    _hideTimer?.cancel();
     super.dispose();
   }
 
@@ -102,8 +81,8 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
         _roomImage = File(image.path);
         _pos = null; // يتظبط على أول layout
         _locked = false;
-        _initialRadius = null;
-        _radius = null;
+        _scale = 1.0;
+        _angle = 0;
       });
     } catch (_) {
       _toast('Could not open camera or gallery');
@@ -142,33 +121,24 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
   // ───────────── الـ model-viewer (JS) ─────────────
   void _onWebViewCreated(dynamic controller) {
     _web = controller;
-    _poll?.cancel();
-    _initialRadius = null;
-    // بنقرا مسافة الكاميرا كل شوية: أول قراءة صالحة = الزوم الأساسي
-    // وبعد كده النسبة بينهم هي نسبة التكبير (تأثيرها على المقاس المعروض)
-    _poll = Timer.periodic(const Duration(milliseconds: 700), (_) async {
-      if (_web == null || _saving || !mounted) return;
-      try {
-        final r = await _web.runJavaScriptReturningResult(
-            "(function(){var m=document.querySelector('model-viewer');"
-                "return m ? m.getCameraOrbit().radius : 0;})()");
-        final v = double.tryParse(r.toString().replaceAll('"', ''));
-        if (v == null || v <= 0 || v.isNaN) return;
-        _initialRadius ??= v;
-        if (_radius != v && mounted) setState(() => _radius = v);
-      } catch (_) {}
-    });
+  }
+
+  /// Set the model rotation to [deg] degrees (no reload)
+  Future<void> _setAngle(double deg) async {
+    if (_web == null) return;
+    try {
+      await _web.runJavaScript(
+          "(function(){var m=document.querySelector('model-viewer');"
+              "var o=m.getCameraOrbit();"
+              "m.cameraOrbit=($deg)+'deg '+(o.phi*180/Math.PI)+'deg '+o.radius+'m';})()");
+    } catch (_) {}
   }
 
   /// تدوير 45° حوالين الموديل بدون إعادة تحميل
   Future<void> _rotate() async {
     if (_locked || _web == null) return;
-    try {
-      await _web.runJavaScript(
-          "(function(){var m=document.querySelector('model-viewer');"
-              "var o=m.getCameraOrbit();"
-              "m.cameraOrbit=(o.theta+Math.PI/4)+'rad '+o.phi+'rad '+o.radius+'m';})()");
-    } catch (_) {}
+    setState(() => _angle = (_angle + 45) % 360);
+    await _setAngle(_angle);
   }
 
   // ───────────── لقطة الشاشة ─────────────
@@ -195,12 +165,12 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
     Alignment.center.inscribe(fit.destination, Offset.zero & _area);
     final k = roomSize.width / shown.width;
 
-    final p = _pos! - const Offset(_modelSize / 2, _modelSize / 2);
+    final p = _pos! - Offset(_boxSize / 2, _boxSize / 2);
     final dest = Rect.fromLTWH(
       (p.dx - shown.left) * k,
       (p.dy - shown.top) * k,
-      _modelSize * k,
-      _modelSize * k,
+      _boxSize * k,
+      _boxSize * k,
     );
 
     final recorder = ui.PictureRecorder();
@@ -261,12 +231,8 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
 
   /// المقاس المعروض = المقاس الأصلي × (الزوم الحالي / الزوم الأولي)
   String? get _sizeLabel {
-    final r0 = _initialRadius;
-    final r = _radius;
-    if (r0 == null || r == null || r <= 0) return null;
-    final k = r0 / r;
-    final w = widget.widthCm * k;
-    final h = widget.heightCm * k;
+    final w = widget.widthCm * _scale;
+    final h = widget.heightCm * _scale;
     if (_unit == ArUnit.inch) {
       return '${(w / 2.54).round()} × ${(h / 2.54).round()} in';
     }
@@ -348,9 +314,7 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
       builder: (context, constraints) {
         _area = Size(constraints.maxWidth, constraints.maxHeight);
 
-        // _pos = مركز الموديل = مكان المقبض. المقبض يقدر يروح أي مكان في الشاشة
-        // (والموديل يتحرك معاه حتى لو جزء منه خرج بره).
-        const half = _handleSize / 2;
+        const half = 20.0;
         final minX = half;
         final maxX = _area.width - half;
         final minY = half;
@@ -361,7 +325,7 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
           _pos!.dx.clamp(minX, maxX),
           _pos!.dy.clamp(minY, maxY),
         );
-        final pos = center - const Offset(_modelSize / 2, _modelSize / 2);
+        final pos = center - Offset(_boxSize / 2, _boxSize / 2);
 
         return Stack(
           clipBehavior: Clip.hardEdge,
@@ -370,81 +334,102 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
               child: Image.file(_roomImage!, fit: BoxFit.contain),
             ),
 
-            // الموديل 3D (لف بصباع، تكبير/تصغير بصباعين) + مقبض التحريك
+            // 3D model (touch is handled by Flutter, not by the WebView)
             Positioned(
               left: pos.dx,
               top: pos.dy,
-              width: _modelSize,
-              height: _modelSize,
-              child: Stack(
-                clipBehavior: Clip.none,
+              width: _boxSize,
+              height: _boxSize,
+              child: IgnorePointer(
+                child: ModelViewer(
+                  src: widget.modelPath,
+                  backgroundColor: Colors.transparent,
+                  cameraControls: false,
+                  autoRotate: false,
+                  ar: false,
+                  onWebViewCreated: _onWebViewCreated,
+                ),
+              ),
+            ),
+
+            // Gestures anywhere on screen: 1 finger = move,
+            // 2 fingers = resize (pinch) and rotate (twist)
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onScaleStart: (d) {
+                  _baseScale = _scale;
+                },
+                onScaleUpdate: _locked
+                    ? null
+                    : (d) {
+                  if (d.pointerCount >= 2) {
+                    // two fingers: pinch = resize, swipe sideways = rotate
+                    setState(() {
+                      _scale = (_baseScale * d.scale).clamp(0.3, 3.0);
+                      _angle =
+                          (_angle + d.focalPointDelta.dx * 0.8) % 360;
+                      if (_angle < 0) _angle += 360;
+                    });
+                    _setAngle(_angle);
+                  } else {
+                    // one finger: move
+                    setState(() {
+                      _pos = Offset(
+                        (center.dx + d.focalPointDelta.dx)
+                            .clamp(minX, maxX),
+                        (center.dy + d.focalPointDelta.dy)
+                            .clamp(minY, maxY),
+                      );
+                    });
+                  }
+                },
+              ),
+            ),
+
+            // Size slider
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 196,
+              child: Row(
                 children: [
-                  SizedBox(
-                    width: _modelSize,
-                    height: _modelSize,
-                    // pause: بيقفل اللف والتكبير (من غير إعادة تحميل)
-                    child: IgnorePointer(
-                      ignoring: _locked,
-                      child: ModelViewer(
-                        src: widget.modelPath,
-                        backgroundColor: Colors.transparent,
-                        cameraControls: true,
-                        autoRotate: false,
-                        ar: false,
-                        onWebViewCreated: _onWebViewCreated,
-                      ),
-                    ),
-                  ),
-                  // بيلتقط اللمس على الأثاث (من غير ما يمنع اللف/التكبير)
-                  Positioned.fill(
-                    child: Listener(
-                      behavior: HitTestBehavior.translucent,
-                      onPointerDown: (_) => _touchDown(),
-                      onPointerUp: (_) => _touchUp(),
-                      onPointerCancel: (_) => _touchUp(),
-                    ),
-                  ),
-                  // المقبض فوق الأثاث نفسه (في منتصف الموديل)
-                  Positioned(
-                    left: (_modelSize - _handleSize) / 2,
-                    top: (_modelSize - _handleSize) / 2,
-                    child: GestureDetector(
-                      onPanDown: (_) => _touchDown(),
-                      onPanEnd: (_) => _touchUp(),
-                      onPanCancel: _touchUp,
-                      onPanUpdate: _locked
+                  const Icon(Icons.zoom_out_map,
+                      color: Colors.white, size: 22),
+                  Expanded(
+                    child: Slider(
+                      min: 0.3,
+                      max: 3.0,
+                      value: _scale.clamp(0.3, 3.0),
+                      onChanged: _locked
                           ? null
-                          : (d) {
-                        setState(() {
-                          _pos = Offset(
-                            (center.dx + d.delta.dx).clamp(minX, maxX),
-                            (center.dy + d.delta.dy).clamp(minY, maxY),
-                          );
-                        });
+                          : (v) => setState(() => _scale = v),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Rotation slider
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 150,
+              child: Row(
+                children: [
+                  const Icon(Icons.threed_rotation,
+                      color: Colors.white, size: 22),
+                  Expanded(
+                    child: Slider(
+                      min: 0,
+                      max: 360,
+                      value: _angle,
+                      onChanged: _locked
+                          ? null
+                          : (v) {
+                        setState(() => _angle = v);
+                        _setAngle(v);
                       },
-                      child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 250),
-                        opacity: !_showHandle ? 0 : (_locked ? 0.4 : 1),
-                        child: Container(
-                          width: _handleSize,
-                          height: _handleSize,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            border:
-                            Border.all(color: Colors.black54, width: 1.5),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Colors.black26,
-                                blurRadius: 5,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(Icons.open_with,
-                              size: 24, color: Colors.black87),
-                        ),
-                      ),
                     ),
                   ),
                 ],
@@ -461,7 +446,7 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
                 productName: widget.productName,
                 hint: _locked
                     ? 'Model is locked'
-                    : 'Use the handle to move · Pinch to zoom',
+                    : '1 finger: move · Pinch: resize · 2-finger swipe: rotate',
                 locked: _locked,
                 unit: _unit,
                 sizeLabel: _sizeLabel,
