@@ -182,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
               // السلة: تاب السلة
               _circleIcon(
                 Icons.shopping_cart_outlined,
-                () => context.go(AppRoutes.cart),
+                    () => context.go(AppRoutes.cart),
               ),
             ],
           ),
@@ -600,44 +600,45 @@ class _HomeProductCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // زرار الـ AR: بيفتح صفحة ar_view بتاعة المنتج
-                    PositionedDirectional(
-                      bottom: 6.h,
-                      start: 6.w,
-                      child: GestureDetector(
-                        onTap: onArTap,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 6.w,
-                            vertical: 3.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(10.r),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.view_in_ar,
-                                size: 14.sp,
-                                color: AppColors.onPrimary,
-                              ),
-                              SizedBox(width: 3.w),
-                              Text(
-                                'AR',
-                                style: TextStyle(
-                                  fontFamily: AppTheme.fontFamily,
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w600,
+                    // AR button (only for products that have a 3D model)
+                    if ((product.modelUrl ?? '').trim().isNotEmpty)
+                      PositionedDirectional(
+                        bottom: 6.h,
+                        start: 6.w,
+                        child: GestureDetector(
+                          onTap: onArTap,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 6.w,
+                              vertical: 3.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(10.r),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.view_in_ar,
+                                  size: 14.sp,
                                   color: AppColors.onPrimary,
                                 ),
-                              ),
-                            ],
+                                SizedBox(width: 3.w),
+                                Text(
+                                  'AR',
+                                  style: TextStyle(
+                                    fontFamily: AppTheme.fontFamily,
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.onPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),

@@ -68,45 +68,46 @@ class ProductCard extends StatelessWidget {
                     ),
                   ),
 
-                  // AR Badge
-                  PositionedDirectional(
-                    bottom: 6.h,
-                    start: 3.w,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 6.w,
-                        vertical: 3.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(10.r),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.only(bottom: 5.h),
-                            child: Icon(
-                              Icons.view_in_ar,
-                              size: 14.sp,
-                              color: AppColors.onPrimary,
+                  // AR Badge (only for products that have a 3D model)
+                  if ((product.modelUrl ?? '').trim().isNotEmpty)
+                    PositionedDirectional(
+                      bottom: 6.h,
+                      start: 3.w,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 6.w,
+                          vertical: 3.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.only(bottom: 5.h),
+                              child: Icon(
+                                Icons.view_in_ar,
+                                size: 14.sp,
+                                color: AppColors.onPrimary,
+                              ),
                             ),
-                          ),
-                          SizedBox(width: 3.w),
-                          Text(
-                            'AR',
-                            style: TextStyle(
-                              fontFamily: AppTheme.fontFamily,
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.onPrimary,
+                            SizedBox(width: 3.w),
+                            Text(
+                              'AR',
+                              style: TextStyle(
+                                fontFamily: AppTheme.fontFamily,
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.onPrimary,
 
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
