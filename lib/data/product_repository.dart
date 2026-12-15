@@ -3,16 +3,14 @@ import 'package:decora/data/mock_products.dart';
 import 'models/product.dart';
 
 class ProductRepository {
-  static const categories = [
-    'Sofas',
-    'Beds',
-    'Tables',
-    'Chairs',
-    'Lighting',
-  ];
+  ProductRepository({FirebaseFirestore? firestore})
+      : _db = firestore ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  static const categories = ['Sofas', 'Beds', 'Tables', 'Chairs', 'Lighting'];
 
   CollectionReference<Map<String, dynamic>> get _col =>
-      FirebaseFirestore.instance.collection('products');
+      _db.collection('products');
 
   Product _fromDoc(DocumentSnapshot<Map<String, dynamic>> d) =>
       Product.fromJson({...d.data()!, 'id': d.id});
