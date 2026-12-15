@@ -85,7 +85,7 @@ class _CompareScreenState extends State<CompareScreen> {
               padding: EdgeInsets.fromLTRB(24.w, 4.h, 24.w, 16.h),
               children: [
                 Text(
-                  'Same room, two options — pick the one that fits.',
+                  'Two products side by side — pick the one that fits.',
                   style: TextStyle(fontSize: 13.sp, color: AppColors.textSecondary),
                 ),
                 SizedBox(height: 14.h),
