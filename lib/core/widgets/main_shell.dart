@@ -36,15 +36,19 @@ class MainShell extends StatelessWidget {
 
   void _onTap(BuildContext context, _NavItem item) {
     if (item.branch == null) {
-      if (_arEnabled) {
-        context.push(AppRoutes.arPath('1')); // TODO: اختيار المنتج الحقيقي
-      } else {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('AR coming soon')));
-      }
+      context.push(AppRoutes.products);
+
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Please select a product first'),
+          ),
+        );
+
       return;
     }
+
     navigationShell.goBranch(
       item.branch!,
       initialLocation: item.branch == navigationShell.currentIndex,

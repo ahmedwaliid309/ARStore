@@ -347,6 +347,9 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
                   cameraControls: false,
                   autoRotate: false,
                   ar: false,
+                  cameraOrbit: '0deg 75deg 120%',
+                  cameraTarget: 'auto auto auto',
+                  fieldOfView: 'auto',
                   onWebViewCreated: _onWebViewCreated,
                 ),
               ),
@@ -366,7 +369,7 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
                   if (d.pointerCount >= 2) {
                     // two fingers: pinch = resize, swipe sideways = rotate
                     setState(() {
-                      _scale = (_baseScale * d.scale).clamp(0.3, 3.0);
+                      _scale = (_baseScale * d.scale).clamp(0.3, 5.0);
                       _angle =
                           (_angle + d.focalPointDelta.dx * 0.8) % 360;
                       if (_angle < 0) _angle += 360;
@@ -399,8 +402,8 @@ class _RoomPhotoViewState extends State<RoomPhotoView> {
                   Expanded(
                     child: Slider(
                       min: 0.3,
-                      max: 3.0,
-                      value: _scale.clamp(0.3, 3.0),
+                      max: 5.0,
+                      value: _scale.clamp(0.3, 5.0),
                       onChanged: _locked
                           ? null
                           : (v) => setState(() => _scale = v),
