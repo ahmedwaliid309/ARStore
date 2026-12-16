@@ -48,22 +48,25 @@ class MainActivity : FlutterActivity() {
         }
 
         try {
-            val availability =
-                ArCoreApk.getInstance().checkAvailability(this)
+            ArCoreApk.getInstance().checkAvailabilityAsync(this) { availability ->
 
-            if (availability ==
-                ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE
-            ) {
-                result.success("unsupported")
-                return
+                when (availability) {
+
+                    ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE -> {
+                        result.success("unsupported")
+                    }
+
+                    ArCoreApk.Availability.SUPPORTED_INSTALLED,
+                    ArCoreApk.Availability.SUPPORTED_NOT_INSTALLED,
+                    ArCoreApk.Availability.SUPPORTED_APK_TOO_OLD -> {
+                        requestInstallation(result, true)
+                    }
+
+                    else -> {
+                        result.success("error")
+                    }
+                }
             }
-
-            if (!availability.isSupported) {
-                result.success("error")
-                return
-            }
-
-            requestInstallation(result, true)
 
         } catch (e: Exception) {
             result.success("error")
