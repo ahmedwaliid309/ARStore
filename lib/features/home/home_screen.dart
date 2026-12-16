@@ -170,15 +170,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           Row(
             children: [
-              // الجرس: مفيش شاشة إشعارات في الـ Router لسه
-              _circleIcon(Icons.notifications_none_outlined, () {
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    const SnackBar(content: Text('No new notifications')),
-                  );
-              }),
-              SizedBox(width: 10.w),
               // السلة: تاب السلة
               _circleIcon(
                 Icons.shopping_cart_outlined,

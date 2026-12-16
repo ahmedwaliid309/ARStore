@@ -286,12 +286,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                                               FavoritesProvider>()
                                                           .toggle(_product!),
                                                     ),
-                                                    SizedBox(width: 8.w),
-                                                    _roundButton(
-                                                      icon:
-                                                          Icons.share_outlined,
-                                                      onPressed: () {},
-                                                    ),
                                                   ],
                                                 ),
                                               ],
