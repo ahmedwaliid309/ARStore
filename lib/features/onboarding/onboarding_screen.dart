@@ -1,4 +1,3 @@
-
 import 'package:decora/core/theme/app_colors.dart';
 import 'package:decora/core/router/app_router.dart';
 import 'package:flutter/material.dart';
@@ -48,7 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   // بناء محتوى كل صفحة
-  Widget buildOnboardingPage(int index, AppPalette c) {
+  Widget buildOnboardingPage(int index) {
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +79,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 height: 32.h,
                 width: 179.w,
                 decoration: BoxDecoration(
-                  color: c.surface,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Row(
@@ -88,14 +87,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     Icon(
                       Icons.view_in_ar_outlined,
-                      color: c.primaryText,
+                      color: AppColors.primary,
                       size: 16.sp,
                     ),
                     Text(
                       'Place . Rotate . Resize',
                       style: TextStyle(
                         fontSize: 13.sp,
-                        color: c.textPrimary,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -112,11 +111,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: SmoothPageIndicator(
               controller: pageController,
               count: onboardingData.length,
-              effect: WormEffect(
+              effect: const WormEffect(
                 dotHeight: 10,
                 dotWidth: 10,
-                activeDotColor: c.primaryText,
-                dotColor: c.border,
+                activeDotColor: Color(0xFF17453C),
+                dotColor: Color(0xFFD6D0C5),
               ),
             ),
           ),
@@ -129,7 +128,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             textAlign: TextAlign.start,
             style: TextStyle(
               fontSize: 30.sp,
-              color: c.primaryText,
+              color: AppColors.primary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -142,7 +141,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             textAlign: TextAlign.start,
             style: TextStyle(
               fontSize: 14.sp,
-              color: c.textSecondary,
+              color: AppColors.textSecondary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -166,12 +165,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     return Scaffold(
       body: SafeArea(
         child: Container(
           width: double.infinity,
-          color: c.background,
+          color: AppColors.background,
           padding: EdgeInsets.only(
             top: 10.h,
             left: 20.w,
@@ -196,7 +194,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       'Skip',
                       style: TextStyle(
                         fontSize: 16.sp,
-                        color: c.textSecondary,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
@@ -216,7 +214,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     });
                   },
                   itemBuilder: (context, index) {
-                    return buildOnboardingPage(index, c);
+                    return buildOnboardingPage(index);
                   },
                 ),
               ),
@@ -243,7 +241,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: c.primary,
+                      backgroundColor: AppColors.primary,
                       padding: EdgeInsets.zero,
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -260,13 +258,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               : 'Next',
                           style: TextStyle(
                             fontSize: 14.sp,
-                            color: c.onPrimary,
+                            color: Colors.white,
                           ),
                         ),
                         SizedBox(width: 8.w),
                         Icon(
                           Icons.chevron_right,
-                          color: c.onPrimary,
+                          color: Colors.white,
                           size: 20.sp,
                         ),
                       ],

@@ -70,7 +70,6 @@ class ProfileScreen extends StatelessWidget {
 
     final ordersCount = context.watch<OrdersProvider>().orders.length;
     final savedCount = context.watch<FavoritesProvider>().items.length;
-    final c = AppColors.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -79,13 +78,13 @@ class ProfileScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _buildHeader(context, auth, c),
+              _buildHeader(context, auth),
               SizedBox(height: 20.h),
-              _buildStats(ordersCount, savedCount, c),
+              _buildStats(ordersCount, savedCount),
               SizedBox(height: 16.h),
-              _buildMenu(context, c),
+              _buildMenu(context),
               SizedBox(height: 16.h),
-              _buildLogout(context, c),
+              _buildLogout(context),
             ],
           ),
         ),
@@ -96,24 +95,24 @@ class ProfileScreen extends StatelessWidget {
   // ───────── Sections ─────────
 
   /// الشريط العلوي + الأفاتار + الاسم والإيميل.
-  Widget _buildHeader(BuildContext context, AuthProvider auth, AppPalette c) {
+  Widget _buildHeader(BuildContext context, AuthProvider auth) {
     return Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _circleButton(Icons.chevron_left, () => _back(context), c),
+            _circleButton(Icons.chevron_left, () => _back(context)),
             Text(
               'Profile',
               style: TextStyle(
                 fontSize: 24.sp,
                 height: 29 / 24,
                 fontWeight: FontWeight.w600,
-                color: c.primaryText,
+                color: AppColors.primary,
               ),
             ),
             // UI بس: Edit Profile مش مطلوب دلوقتي.
-            _circleButton(Icons.edit_outlined, () => _comingSoon(context), c),
+            _circleButton(Icons.edit_outlined, () => _comingSoon(context)),
           ],
         ),
         SizedBox(height: 6.h),
@@ -121,8 +120,8 @@ class ProfileScreen extends StatelessWidget {
           width: 84.r,
           height: 84.r,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: c.primary,
+          decoration: const BoxDecoration(
+            color: AppColors.primary,
             shape: BoxShape.circle,
           ),
           child: Text(
@@ -130,7 +129,7 @@ class ProfileScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 30.sp,
               fontWeight: FontWeight.w700,
-              color: c.onPrimary,
+              color: AppColors.onPrimary,
             ),
           ),
         ),
@@ -142,7 +141,7 @@ class ProfileScreen extends StatelessWidget {
             fontSize: 24.sp,
             height: 29 / 24,
             fontWeight: FontWeight.w600,
-            color: c.primaryText,
+            color: AppColors.primary,
           ),
         ),
         SizedBox(height: 4.h),
@@ -152,18 +151,18 @@ class ProfileScreen extends StatelessWidget {
             fontSize: 14.sp,
             height: 17 / 14,
             fontWeight: FontWeight.w500,
-            color: c.textSecondary,
+            color: AppColors.textSecondary,
           ),
         ),
       ],
     );
   }
 
-  Widget _circleButton(IconData icon, VoidCallback onTap, AppPalette c) {
+  Widget _circleButton(IconData icon, VoidCallback onTap) {
     return Material(
-      color: c.surface,
-      shape: CircleBorder(
-        side: BorderSide(color: c.border, width: 0.5),
+      color: AppColors.surface,
+      shape: const CircleBorder(
+        side: BorderSide(color: AppColors.border, width: 0.5),
       ),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -171,32 +170,32 @@ class ProfileScreen extends StatelessWidget {
         child: SizedBox(
           width: 46.r,
           height: 46.r,
-          child: Icon(icon, size: 23.sp, color: c.primaryText),
+          child: Icon(icon, size: 23.sp, color: AppColors.primary),
         ),
       ),
     );
   }
 
   /// كارت الإحصائيات (Orders / Saved / AR shots).
-  Widget _buildStats(int orders, int saved, AppPalette c) {
+  Widget _buildStats(int orders, int saved) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 16.h),
-      decoration: _cardDecoration(c),
+      decoration: _cardDecoration(),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _stat('$orders', 'Orders', c),
-          _statDivider(c),
-          _stat('$saved', 'Saved', c),
-          _statDivider(c),
+          _stat('$orders', 'Orders'),
+          _statDivider(),
+          _stat('$saved', 'Saved'),
+          _statDivider(),
           // TODO(اللوجيك): AR shots مفيش لها مصدر بيانات لسه، قيمة مؤقتة.
-          _stat('0', 'AR shots', c),
+          _stat('0', 'AR shots'),
         ],
       ),
     );
   }
 
-  Widget _stat(String value, String label, AppPalette c) {
+  Widget _stat(String value, String label) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -206,7 +205,7 @@ class ProfileScreen extends StatelessWidget {
             fontSize: 24.sp,
             height: 29 / 24,
             fontWeight: FontWeight.w600,
-            color: c.primaryText,
+            color: AppColors.primary,
           ),
         ),
         Text(
@@ -214,55 +213,51 @@ class ProfileScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 12.sp,
             height: 15 / 12,
-            color: c.textSecondary,
+            color: AppColors.textSecondary,
           ),
         ),
       ],
     );
   }
 
-  Widget _statDivider(AppPalette c) =>
-      Container(width: 1, height: 44.h, color: c.border);
+  Widget _statDivider() =>
+      Container(width: 1, height: 44.h, color: AppColors.border);
 
   /// كارت القايمة (My orders / My AR shots / Settings / Help & support).
-  Widget _buildMenu(BuildContext context, AppPalette c) {
+  Widget _buildMenu(BuildContext context) {
     final rows = <Widget>[
       _menuRow(
         icon: Icons.inventory_2_outlined,
         label: 'My orders',
         onTap: () => context.push(AppRoutes.orders),
-        c: c,
       ),
       _menuRow(
         icon: Icons.photo_camera_outlined,
         label: 'My AR shots',
         onTap: () => context.push(AppRoutes.arShots),
-        c: c,
       ),
       _menuRow(
         icon: Icons.settings_outlined,
         label: 'Settings',
         onTap: () => context.push(AppRoutes.settings),
-        c: c,
       ),
       _menuRow(
         icon: Icons.help_outline,
         label: 'Help & support',
         onTap: () => _comingSoon(context),
-        c: c,
       ),
     ];
 
     return Container(
       padding: EdgeInsets.all(16.r),
-      decoration: _cardDecoration(c),
+      decoration: _cardDecoration(),
       child: Column(
         children: [
           for (int i = 0; i < rows.length; i++) ...[
             rows[i],
             if (i < rows.length - 1) ...[
               SizedBox(height: 10.h),
-              Container(height: 1, color: c.border),
+              Container(height: 1, color: AppColors.border),
               SizedBox(height: 10.h),
             ],
           ],
@@ -275,7 +270,6 @@ class ProfileScreen extends StatelessWidget {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
-    required AppPalette c,
   }) {
     return InkWell(
       onTap: onTap,
@@ -284,7 +278,7 @@ class ProfileScreen extends StatelessWidget {
         height: 40.h,
         child: Row(
           children: [
-            _iconCircle(icon, c.primaryText),
+            _iconCircle(icon, AppColors.primary),
             SizedBox(width: 16.w),
             Expanded(
               child: Text(
@@ -293,11 +287,11 @@ class ProfileScreen extends StatelessWidget {
                   fontSize: 16.sp,
                   height: 19 / 16,
                   fontWeight: FontWeight.w500,
-                  color: c.textPrimary,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
-            Icon(Icons.chevron_right, size: 24.sp, color: c.primaryText),
+            Icon(Icons.chevron_right, size: 24.sp, color: AppColors.primary),
           ],
         ),
       ),
@@ -310,7 +304,7 @@ class ProfileScreen extends StatelessWidget {
       width: 40.r,
       height: 40.r,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: color.withValues(alpha: 0.1),
         shape: BoxShape.circle,
       ),
       child: Icon(icon, size: 23.sp, color: color),
@@ -318,7 +312,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   /// كارت تسجيل الخروج.
-  Widget _buildLogout(BuildContext context, AppPalette c) {
+  Widget _buildLogout(BuildContext context) {
     return InkWell(
       onTap: () => _logout(context),
       borderRadius: BorderRadius.circular(20.r),
@@ -326,13 +320,13 @@ class ProfileScreen extends StatelessWidget {
         height: 62.h,
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
         decoration: BoxDecoration(
-          color: c.surface,
-          border: Border.all(color: c.border),
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.border),
           borderRadius: BorderRadius.circular(20.r),
         ),
         child: Row(
           children: [
-            _iconCircle(Icons.logout, c.error),
+            _iconCircle(Icons.logout, AppColors.error),
             SizedBox(width: 16.w),
             Text(
               'Log out',
@@ -340,7 +334,7 @@ class ProfileScreen extends StatelessWidget {
                 fontSize: 16.sp,
                 height: 19 / 16,
                 fontWeight: FontWeight.w500,
-                color: c.error,
+                color: AppColors.error,
               ),
             ),
           ],
@@ -349,9 +343,9 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  BoxDecoration _cardDecoration(AppPalette c) => BoxDecoration(
-    color: c.surface,
-    border: Border.all(color: c.border, width: 0.5),
+  BoxDecoration _cardDecoration() => BoxDecoration(
+    color: AppColors.surface,
+    border: Border.all(color: AppColors.border, width: 0.5),
     borderRadius: BorderRadius.circular(20.r),
   );
 }

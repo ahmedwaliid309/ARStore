@@ -59,13 +59,10 @@ class DecoraApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
-        final isDark = context.watch<SettingsProvider>().darkMode;
         return MaterialApp.router(
           title: 'Decora',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
-          themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
           // عربي RTL. لو التصميم إنجليزي: Locale('en') في الاتنين تحت.
           locale: const Locale('en'),
           supportedLocales: const [Locale('en')],

@@ -57,15 +57,14 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: c.surface,
+          color: AppColors.surface,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
+              color: AppColors.textPrimary.withValues(alpha: 0.06),
               blurRadius: 16,
               offset: const Offset(0, -4),
             ),
@@ -108,7 +107,6 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     const duration = Duration(milliseconds: 220);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -128,15 +126,15 @@ class _NavButton extends StatelessWidget {
                 width: 52.r,
                 height: 52.r,
                 decoration: BoxDecoration(
-                  color: selected ? c.primary : Colors.transparent,
+                  color: selected ? AppColors.primary : Colors.transparent,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   item.icon,
                   size: 26.sp,
                   color: selected
-                      ? c.onPrimary
-                      : c.textSecondary,
+                      ? AppColors.onPrimary
+                      : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -152,8 +150,8 @@ class _NavButton extends StatelessWidget {
                 fontSize: 12.sp,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 color: selected
-                    ? c.textPrimary
-                    : c.textSecondary,
+                    ? AppColors.textPrimary
+                    : AppColors.textSecondary,
               ),
             ),
           ),
