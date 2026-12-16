@@ -48,7 +48,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   // بناء محتوى كل صفحة
-  Widget buildOnboardingPage(int index) {
+  Widget buildOnboardingPage(int index, AppPalette c) {
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +80,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 height: 32.h,
                 width: 179.w,
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: c.surface,
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Row(
@@ -88,14 +88,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     Icon(
                       Icons.view_in_ar_outlined,
-                      color: AppColors.primary,
+                      color: c.primaryText,
                       size: 16.sp,
                     ),
                     Text(
                       'Place . Rotate . Resize',
                       style: TextStyle(
                         fontSize: 13.sp,
-                        color: AppColors.textPrimary,
+                        color: c.textPrimary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -112,11 +112,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: SmoothPageIndicator(
               controller: pageController,
               count: onboardingData.length,
-              effect: const WormEffect(
+              effect: WormEffect(
                 dotHeight: 10,
                 dotWidth: 10,
-                activeDotColor: Color(0xFF17453C),
-                dotColor: Color(0xFFD6D0C5),
+                activeDotColor: c.primaryText,
+                dotColor: c.border,
               ),
             ),
           ),
@@ -129,7 +129,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             textAlign: TextAlign.start,
             style: TextStyle(
               fontSize: 30.sp,
-              color: AppColors.primary,
+              color: c.primaryText,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -142,7 +142,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             textAlign: TextAlign.start,
             style: TextStyle(
               fontSize: 14.sp,
-              color: AppColors.textSecondary,
+              color: c.textSecondary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -166,11 +166,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Scaffold(
       body: SafeArea(
         child: Container(
           width: double.infinity,
-          color: AppColors.background,
+          color: c.background,
           padding: EdgeInsets.only(
             top: 10.h,
             left: 20.w,
@@ -195,7 +196,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       'Skip',
                       style: TextStyle(
                         fontSize: 16.sp,
-                        color: AppColors.textSecondary,
+                        color: c.textSecondary,
                       ),
                     ),
                   ),
@@ -215,7 +216,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     });
                   },
                   itemBuilder: (context, index) {
-                    return buildOnboardingPage(index);
+                    return buildOnboardingPage(index, c);
                   },
                 ),
               ),
@@ -242,7 +243,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: c.primary,
                       padding: EdgeInsets.zero,
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -259,13 +260,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               : 'Next',
                           style: TextStyle(
                             fontSize: 14.sp,
-                            color: Colors.white,
+                            color: c.onPrimary,
                           ),
                         ),
                         SizedBox(width: 8.w),
                         Icon(
                           Icons.chevron_right,
-                          color: Colors.white,
+                          color: c.onPrimary,
                           size: 20.sp,
                         ),
                       ],

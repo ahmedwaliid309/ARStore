@@ -40,6 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Scaffold(
       body: SingleChildScrollView(
         child: SafeArea(
@@ -55,8 +56,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     IconButton(
                         style: IconButton.styleFrom(
-                          backgroundColor: AppColors.surface,
-                          side: BorderSide(color: AppColors.border, width: 1.w),
+                          backgroundColor: c.surface,
+                          foregroundColor: c.primaryText,
+                          side: BorderSide(color: c.border, width: 1.w),
                           fixedSize: Size(40.w, 40.w),
                           padding: EdgeInsets.zero,
                         ),
@@ -67,7 +69,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       'Settings',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: c.textPrimary,
                         fontSize: 24.sp,
                         fontFamily: 'Inter',
                         fontWeight: FontWeight.w600,
@@ -88,7 +90,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Text(
                           'APPEARANCE',
                           style: TextStyle(
-                            color: AppColors.textSecondary,
+                            color: c.textSecondary,
                             fontSize: 14.sp,
                             fontFamily: 'Inter',
                             fontWeight: FontWeight.w500,
@@ -97,9 +99,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Container(
                             width: double.infinity.w,
                             decoration: BoxDecoration(
-                              color: AppColors.surface,
+                              color: c.surface,
                               borderRadius: BorderRadius.circular(24.r),
-                              border: Border.all(color: AppColors.border, width: 0.5.w),
+                              border: Border.all(color: c.border, width: 0.5.w),
                             ),
                             child: Padding(
                               padding: EdgeInsetsGeometry.symmetric(horizontal: 16, vertical: 12),
@@ -115,16 +117,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             width: 40.w,
                                             height: 40.h,
                                             decoration: BoxDecoration(
-                                              color: AppColors.primary.withOpacity(0.1),
+                                              color: c.primaryText.withValues(alpha: 0.12),
                                               borderRadius: BorderRadius.circular(45.r),
                                             ),
-                                            child: Icon(Icons.dark_mode_outlined, color: AppColors.primary,size: 23.34.w,),
+                                            child: Icon(Icons.dark_mode_outlined, color: c.primaryText, size: 23.34.w,),
                                           ),
                                           SizedBox(width: 16.w,),
                                           Text(
                                             'Dark mode',
                                             style: TextStyle(
-                                              color: AppColors.textPrimary,
+                                              color: c.textPrimary,
                                               fontSize: 16.sp,
                                               fontFamily: 'Inter',
                                               fontWeight: FontWeight.w500,
@@ -134,9 +136,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       ),
                                       Switch(
                                         value: context.watch<SettingsProvider>().darkMode,
-                                        activeTrackColor: AppColors.primary,
-                                        inactiveThumbColor: AppColors.surface,
-                                        inactiveTrackColor: Color(0xFFE0D8C8),
+                                        activeTrackColor: c.primary,
+                                        inactiveThumbColor: c.surface,
+                                        inactiveTrackColor: c.border,
                                         trackOutlineColor: WidgetStateProperty.all(
                                           Colors.transparent,
                                         ),
@@ -152,7 +154,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(8),
                                           side: BorderSide(
-                                            color: AppColors.border,
+                                            color: c.border,
                                             width: 0.5.w,
                                             strokeAlign: BorderSide.strokeAlignCenter,
                                           ),
@@ -168,16 +170,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             width: 40.w,
                                             height: 40.h,
                                             decoration: BoxDecoration(
-                                              color: AppColors.primary.withOpacity(0.1),
+                                              color: c.primaryText.withValues(alpha: 0.12),
                                               borderRadius: BorderRadius.circular(45.r),
                                             ),
-                                            child: Icon(Icons.language_outlined, color: AppColors.primary,size: 23.34.w,),
+                                            child: Icon(Icons.language_outlined, color: c.primaryText, size: 23.34.w,),
                                           ),
                                           SizedBox(width: 16.w,),
                                           Text(
                                             'Language',
                                             style: TextStyle(
-                                              color: AppColors.textPrimary,
+                                              color: c.textPrimary,
                                               fontSize: 16.sp,
                                               fontFamily: 'Inter',
                                               fontWeight: FontWeight.w500,
@@ -189,7 +191,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         width: 140.w,
                                         height: 32.h,
                                         decoration: BoxDecoration(
-                                          color: AppColors.background,
+                                          color: c.background,
                                           borderRadius: BorderRadius.circular(10.r),
                                         ),
                                         child: Stack(
@@ -203,7 +205,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                 width: 70.w,
                                                 height: 32.h,
                                                 decoration: BoxDecoration(
-                                                  color: AppColors.primary,
+                                                  color: c.primary,
                                                   borderRadius: BorderRadius.circular(10.r),
                                                 ),
                                               ),
@@ -218,8 +220,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                           textAlign: TextAlign.center,
                                                           style: TextStyle(
                                                             color: context.watch<SettingsProvider>().language == 'en'
-                                                                ?AppColors.surface
-                                                                :AppColors.textPrimary,
+                                                                ? c.onPrimary
+                                                                : c.textPrimary,
                                                             fontSize: 14.sp,
                                                             fontFamily: 'Inter',
                                                             fontWeight: FontWeight.w600,
@@ -237,8 +239,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                           textAlign: TextAlign.center,
                                                           style: TextStyle(
                                                             color: context.watch<SettingsProvider>().language == 'ar'
-                                                                ?AppColors.surface
-                                                                :AppColors.textPrimary,
+                                                                ? c.onPrimary
+                                                                : c.textPrimary,
                                                             fontSize: 14.sp,
                                                             fontFamily: 'Inter',
                                                             fontWeight: FontWeight.w600,
@@ -269,7 +271,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Text(
                           'AR EXPERIENCE',
                           style: TextStyle(
-                            color: AppColors.textSecondary,
+                            color: c.textSecondary,
                             fontSize: 14.sp,
                             fontFamily: 'Inter',
                             fontWeight: FontWeight.w500,
@@ -278,9 +280,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Container(
                             width: double.infinity.w,
                             decoration: BoxDecoration(
-                              color: AppColors.surface,
+                              color: c.surface,
                               borderRadius: BorderRadius.circular(24.r),
-                              border: Border.all(color: AppColors.border, width: 0.5.w),
+                              border: Border.all(color: c.border, width: 0.5.w),
                             ),
                             child: Padding(
                               padding: EdgeInsetsGeometry.symmetric(horizontal: 16, vertical: 12),
@@ -296,16 +298,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             width: 40.w,
                                             height: 40.h,
                                             decoration: BoxDecoration(
-                                              color: AppColors.primary.withOpacity(0.1),
+                                              color: c.primaryText.withValues(alpha: 0.12),
                                               borderRadius: BorderRadius.circular(45.r),
                                             ),
-                                            child: Icon(Icons.image_outlined, color: AppColors.primary,size: 23.34.w,),
+                                            child: Icon(Icons.image_outlined, color: c.primaryText, size: 23.34.w,),
                                           ),
                                           SizedBox(width: 16.w,),
                                           Text(
                                             'Save AR shots to gallery',
                                             style: TextStyle(
-                                              color: AppColors.textPrimary,
+                                              color: c.textPrimary,
                                               fontSize: 16.sp,
                                               fontFamily: 'Inter',
                                               fontWeight: FontWeight.w500,
@@ -315,9 +317,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       ),
                                       Switch(
                                         value: context.watch<SettingsProvider>().saveArShots,
-                                        activeTrackColor: AppColors.primary,
-                                        inactiveThumbColor: AppColors.surface,
-                                        inactiveTrackColor: Color(0xFFE0D8C8),
+                                        activeTrackColor: c.primary,
+                                        inactiveThumbColor: c.surface,
+                                        inactiveTrackColor: c.border,
                                         trackOutlineColor: WidgetStateProperty.all(
                                           Colors.transparent,
                                         ),
@@ -333,7 +335,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(8),
                                           side: BorderSide(
-                                            color: AppColors.border,
+                                            color: c.border,
                                             width: 0.5.w,
                                             strokeAlign: BorderSide.strokeAlignCenter,
                                           ),
@@ -349,16 +351,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             width: 40.w,
                                             height: 40.h,
                                             decoration: BoxDecoration(
-                                              color: AppColors.primary.withOpacity(0.1),
+                                              color: c.primaryText.withValues(alpha: 0.12),
                                               borderRadius: BorderRadius.circular(45.r),
                                             ),
-                                            child: Icon(Icons.straighten_outlined, color: AppColors.primary,size: 23.34.w,),
+                                            child: Icon(Icons.straighten_outlined, color: c.primaryText, size: 23.34.w,),
                                           ),
                                           SizedBox(width: 16.w,),
                                           Text(
                                             'Units',
                                             style: TextStyle(
-                                              color: AppColors.textPrimary,
+                                              color: c.textPrimary,
                                               fontSize: 16.sp,
                                               fontFamily: 'Inter',
                                               fontWeight: FontWeight.w500,
@@ -367,12 +369,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         ],
                                       ),
                                       DropdownButton(
+                                        dropdownColor: c.surface,
                                         underline: const SizedBox(),
                                         value: selectedUnit,
                                         items: units.map((units){
                                           return DropdownMenuItem<String>(
                                             value: units,
-                                            child: Text(units),
+                                            child: Text(units, style: TextStyle(color: c.textPrimary)),
                                           );
                                         }).toList(),
                                         onChanged: (value) {
@@ -397,7 +400,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Text(
                           'GENERAL',
                           style: TextStyle(
-                            color: AppColors.textSecondary,
+                            color: c.textSecondary,
                             fontSize: 14.sp,
                             fontFamily: 'Inter',
                             fontWeight: FontWeight.w500,
@@ -406,9 +409,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Container(
                             width: double.infinity.w,
                             decoration: BoxDecoration(
-                              color: AppColors.surface,
+                              color: c.surface,
                               borderRadius: BorderRadius.circular(24.r),
-                              border: Border.all(color: AppColors.border, width: 0.5.w),
+                              border: Border.all(color: c.border, width: 0.5.w),
                             ),
                             child: Padding(
                               padding: EdgeInsetsGeometry.symmetric(horizontal: 16, vertical: 12),
@@ -424,16 +427,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             width: 40.w,
                                             height: 40.h,
                                             decoration: BoxDecoration(
-                                              color: AppColors.primary.withOpacity(0.1),
+                                              color: c.primaryText.withValues(alpha: 0.12),
                                               borderRadius: BorderRadius.circular(45.r),
                                             ),
-                                            child: Icon(Icons.notifications_none, color: AppColors.primary,size: 23.34.w,),
+                                            child: Icon(Icons.notifications_none, color: c.primaryText, size: 23.34.w,),
                                           ),
                                           SizedBox(width: 16.w,),
                                           Text(
                                             'Notifications',
                                             style: TextStyle(
-                                              color: AppColors.textPrimary,
+                                              color: c.textPrimary,
                                               fontSize: 16.sp,
                                               fontFamily: 'Inter',
                                               fontWeight: FontWeight.w500,
@@ -443,9 +446,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       ),
                                       Switch(
                                         value: context.watch<SettingsProvider>().notifications,
-                                        activeTrackColor: AppColors.primary,
-                                        inactiveThumbColor: AppColors.surface,
-                                        inactiveTrackColor: Color(0xFFE0D8C8),
+                                        activeTrackColor: c.primary,
+                                        inactiveThumbColor: c.surface,
+                                        inactiveTrackColor: c.border,
                                         trackOutlineColor: WidgetStateProperty.all(
                                           Colors.transparent,
                                         ),
@@ -461,7 +464,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(8),
                                           side: BorderSide(
-                                            color: AppColors.border,
+                                            color: c.border,
                                             width: 0.5.w,
                                             strokeAlign: BorderSide.strokeAlignCenter,
                                           ),
@@ -477,16 +480,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             width: 40.w,
                                             height: 40.h,
                                             decoration: BoxDecoration(
-                                              color: AppColors.primary.withOpacity(0.1),
+                                              color: c.primaryText.withValues(alpha: 0.12),
                                               borderRadius: BorderRadius.circular(45.r),
                                             ),
-                                            child: Icon(Icons.help_outline_rounded, color: AppColors.primary,size: 23.34.w,),
+                                            child: Icon(Icons.help_outline_rounded, color: c.primaryText, size: 23.34.w,),
                                           ),
                                           SizedBox(width: 16.w,),
                                           Text(
                                             'About Decora',
                                             style: TextStyle(
-                                              color: AppColors.textPrimary,
+                                              color: c.textPrimary,
                                               fontSize: 16.sp,
                                               fontFamily: 'Inter',
                                               fontWeight: FontWeight.w500,
@@ -498,7 +501,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         'V1.0.0',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
-                                          color: AppColors.textSecondary,
+                                          color: c.textSecondary,
                                           fontSize: 11.sp,
                                           fontFamily: 'Inter',
                                           fontWeight: FontWeight.w400,
@@ -517,9 +520,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 // ───────────────────────── logout ─────────────────────────
                 ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.surface,
-                      side: const BorderSide(
-                        color: AppColors.error,
+                      backgroundColor: c.surface,
+                      side: BorderSide(
+                        color: c.error,
                         width: 1,
                       ),
                       shape: RoundedRectangleBorder(
@@ -537,12 +540,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       spacing: 10,
                       children: [
-                        Icon(Icons.logout, size: 23.34.w,color: AppColors.error,),
+                        Icon(Icons.logout, size: 23.34.w, color: c.error,),
                         Text(
                           'Log out',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: AppColors.error,
+                            color: c.error,
                             fontSize: 18,
                             fontFamily: 'Inter',
                             fontWeight: FontWeight.w600,

@@ -12,8 +12,11 @@ class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const Center(child: CircularProgressIndicator(color: AppColors.primary));
+  Widget build(BuildContext context) => Center(
+        child: CircularProgressIndicator(
+          color: AppColors.of(context).primaryText,
+        ),
+      );
 }
 
 class ErrorView extends StatelessWidget {
@@ -25,7 +28,7 @@ class ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Centered(
         icon: Icons.error_outline,
-        iconColor: AppColors.error,
+        iconColor: AppColors.of(context).error,
         title: message,
         actionLabel: onRetry == null ? null : 'إعادة المحاولة',
         onAction: onRetry,
@@ -51,7 +54,7 @@ class EmptyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Centered(
         icon: icon,
-        iconColor: AppColors.textSecondary,
+        iconColor: AppColors.of(context).textSecondary,
         title: title,
         subtitle: subtitle,
         actionLabel: actionLabel,
@@ -79,6 +82,7 @@ class _Centered extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final c = AppColors.of(context);
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 32.w),
@@ -93,7 +97,7 @@ class _Centered extends StatelessWidget {
               Text(
                 subtitle!,
                 textAlign: TextAlign.center,
-                style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                style: text.bodyMedium?.copyWith(color: c.textSecondary),
               ),
             ],
             if (actionLabel != null && onAction != null) ...[

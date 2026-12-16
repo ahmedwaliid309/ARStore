@@ -22,12 +22,13 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14.r),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: c.surface,
           borderRadius: BorderRadius.circular(14.r),
         ),
         clipBehavior: Clip.antiAlias,
@@ -39,7 +40,7 @@ class ProductCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _image(),
+                  _image(c),
 
                   // Favorite Button
                   PositionedDirectional(
@@ -49,7 +50,7 @@ class ProductCard extends StatelessWidget {
                       width: 28.w,
                       height: 28.w,
                       decoration: BoxDecoration(
-                        color: AppColors.surface.withValues(alpha: 0.95),
+                        color: c.surface.withValues(alpha: 0.95),
                         shape: BoxShape.circle,
                       ),
                       child: IconButton(
@@ -61,8 +62,8 @@ class ProductCard extends StatelessWidget {
                               : Icons.favorite_border,
                           size: 17.sp,
                           color: isFavorite
-                              ? AppColors.error
-                              : AppColors.textSecondary,
+                              ? c.error
+                              : c.textSecondary,
                         ),
                       ),
                     ),
@@ -79,7 +80,7 @@ class ProductCard extends StatelessWidget {
                           vertical: 3.h,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primary,
+                          color: c.primary,
                           borderRadius: BorderRadius.circular(10.r),
                         ),
                         child: Row(
@@ -90,7 +91,7 @@ class ProductCard extends StatelessWidget {
                               child: Icon(
                                 Icons.view_in_ar,
                                 size: 14.sp,
-                                color: AppColors.onPrimary,
+                                color: c.onPrimary,
                               ),
                             ),
                             SizedBox(width: 3.w),
@@ -100,8 +101,7 @@ class ProductCard extends StatelessWidget {
                                 fontFamily: AppTheme.fontFamily,
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.onPrimary,
-
+                                color: c.onPrimary,
                               ),
                             ),
                           ],
@@ -131,7 +131,7 @@ class ProductCard extends StatelessWidget {
                       fontFamily: AppTheme.fontFamily,
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      color: c.textPrimary,
                     ),
                   ),
 
@@ -145,7 +145,7 @@ class ProductCard extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: AppTheme.fontFamily,
                       fontSize: 14.sp,
-                      color: AppColors.textSecondary,
+                      color: c.textSecondary,
                     ),
                   ),
 
@@ -160,7 +160,7 @@ class ProductCard extends StatelessWidget {
                       fontFamily: AppTheme.fontFamily,
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: c.primaryText,
                     ),
                   ),
                 ],
@@ -172,13 +172,13 @@ class ProductCard extends StatelessWidget {
     );
   }
 
-  Widget _image() {
+  Widget _image(AppPalette c) {
     final placeholder = Container(
-      color: AppColors.chip,
+      color: c.chip,
       child: Icon(
         Icons.chair_outlined,
         size: 40.sp,
-        color: AppColors.textSecondary,
+        color: c.textSecondary,
       ),
     );
 

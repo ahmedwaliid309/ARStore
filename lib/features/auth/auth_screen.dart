@@ -181,6 +181,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -188,9 +189,9 @@ class _AuthScreenState extends State<AuthScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _buildLogo(),
+              _buildLogo(c),
               SizedBox(height: 24.h),
-              _buildStep(),
+              _buildStep(c),
             ],
           ),
         ),
@@ -198,36 +199,38 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Widget _buildStep() {
+  Widget _buildStep(AppPalette c) {
     switch (_step) {
       case _AuthStep.login:
-        return _buildLogin();
+        return _buildLogin(c);
       case _AuthStep.register:
-        return _buildRegister();
+        return _buildRegister(c);
       case _AuthStep.forgotEmail:
-        return _buildForgotEmail();
+        return _buildForgotEmail(c);
     }
   }
 
   // ───────── Steps ─────────
 
-  Widget _buildLogin() {
+  Widget _buildLogin(AppPalette c) {
     return Form(
       key: _formKeys[_AuthStep.login],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeader(
+            c,
             eyebrow: 'WELCOME BACK',
             title: 'Make yourself at home',
             subtitle: 'Sign in to continue your design journey.',
           ),
           SizedBox(height: 32.h),
-          _emailField(),
+          _emailField(c),
           SizedBox(height: 16.h),
           _labeledField(
+            c,
             label: 'Password',
-            labelColor: AppColors.textPrimary,
+            labelColor: c.textPrimary,
             controller: _passwordController,
             hint: 'At least 8 characters',
             icon: Icons.lock_outline,
@@ -247,27 +250,29 @@ class _AuthScreenState extends State<AuthScreen> {
                   fontSize: 14.sp,
                   height: 17 / 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.secondary,
+                  color: c.secondary,
                 ),
               ),
             ),
           ),
           if (_errorMessage != null) ...[
             SizedBox(height: 12.h),
-            _buildError(_errorMessage!),
+            _buildError(_errorMessage!, c),
           ],
           SizedBox(height: 24.h),
           _primaryButton(
+            c,
             label: 'Login',
             onPressed: _isLoading ? null : _submitAuth,
             loading: _isLoading,
           ),
           SizedBox(height: 16.h),
-          _buildDivider(),
+          _buildDivider(c),
           SizedBox(height: 16.h),
-          _googleButton(),
+          _googleButton(c),
           SizedBox(height: 40.h),
           _buildFooter(
+            c,
             text: "Don't have an account?",
             action: 'Register',
             onTap: () => _goTo(_AuthStep.register),
@@ -277,19 +282,21 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Widget _buildRegister() {
+  Widget _buildRegister(AppPalette c) {
     return Form(
       key: _formKeys[_AuthStep.register],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeader(
+            c,
             eyebrow: 'JOIN DECORA',
             title: 'Create your account',
             subtitle: 'Start designing a space that feels like you.',
           ),
           SizedBox(height: 32.h),
           _labeledField(
+            c,
             label: 'Full name',
             controller: _nameController,
             hint: 'your name',
@@ -298,9 +305,10 @@ class _AuthScreenState extends State<AuthScreen> {
             keyboardType: TextInputType.name,
           ),
           SizedBox(height: 16.h),
-          _emailField(),
+          _emailField(c),
           SizedBox(height: 16.h),
           _labeledField(
+            c,
             label: 'Password',
             controller: _passwordController,
             hint: 'At least 8 characters',
@@ -312,6 +320,7 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
           SizedBox(height: 16.h),
           _labeledField(
+            c,
             label: 'Confirm Password',
             controller: _confirmController,
             hint: 'At least 8 characters',
@@ -324,21 +333,23 @@ class _AuthScreenState extends State<AuthScreen> {
           // مفيش "Forgot password?" هنا: المستخدم لسه بيعمل حساب جديد.
           if (_errorMessage != null) ...[
             SizedBox(height: 12.h),
-            _buildError(_errorMessage!),
+            _buildError(_errorMessage!, c),
           ],
           SizedBox(height: 24.h),
           _primaryButton(
+            c,
             label: 'Register',
             onPressed: _isLoading ? null : _submitAuth,
             loading: _isLoading,
           ),
           SizedBox(height: 16.h),
-          _buildDivider(),
+          _buildDivider(c),
           SizedBox(height: 16.h),
-          _googleButton(),
+          _googleButton(c),
           SizedBox(height: 40.h),
           // الضغطة هنا بترجّع لـ Login لو عنده حساب بالفعل.
           _buildFooter(
+            c,
             text: 'Already have an account?',
             action: 'Login',
             onTap: () => _goTo(_AuthStep.login),
@@ -348,13 +359,14 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Widget _buildForgotEmail() {
+  Widget _buildForgotEmail(AppPalette c) {
     return Form(
       key: _formKeys[_AuthStep.forgotEmail],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeader(
+            c,
             eyebrow: 'ACCOUNT RECOVERY',
             title: 'Reset your password',
             subtitle: "Enter your email and we'll send you a secure reset link.",
@@ -362,17 +374,18 @@ class _AuthScreenState extends State<AuthScreen> {
             subtitleWeight: FontWeight.w400,
           ),
           SizedBox(height: 32.h),
-          _emailField(),
+          _emailField(c),
           if (_errorMessage != null) ...[
             SizedBox(height: 12.h),
-            _buildError(_errorMessage!),
+            _buildError(_errorMessage!, c),
           ],
           if (_infoMessage != null) ...[
             SizedBox(height: 12.h),
-            _buildInfo(_infoMessage!),
+            _buildInfo(_infoMessage!, c),
           ],
           SizedBox(height: 24.h),
           _primaryButton(
+            c,
             label: 'Send Reset Link',
             onPressed: _isLoading ? null : _sendResetLink,
             loading: _isLoading,
@@ -387,7 +400,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   fontSize: 14.sp,
                   height: 17 / 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
+                  color: c.primaryText,
                 ),
               ),
             ),
@@ -401,7 +414,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   // لوجو Decora الكامل (100×52 زي Figma). لو الملف مش موجود بنرجع للأيقونة
   // القديمة، ولو دي كمان مش موجودة بنعرض نص.
-  Widget _buildLogo() {
+  Widget _buildLogo(AppPalette c) {
     return SizedBox(
       height: 52.h,
       child: Center(
@@ -419,7 +432,7 @@ class _AuthScreenState extends State<AuthScreen> {
               style: TextStyle(
                 fontSize: 24.sp,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: c.primaryText,
               ),
             ),
           ),
@@ -429,7 +442,8 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   /// العنوان الصغير + العنوان الكبير + الوصف (متكرر في كل الفريمات).
-  Widget _buildHeader({
+  Widget _buildHeader(
+    AppPalette c, {
     required String eyebrow,
     required String title,
     required String subtitle,
@@ -445,7 +459,7 @@ class _AuthScreenState extends State<AuthScreen> {
             fontSize: 11.sp,
             height: 13 / 11,
             letterSpacing: 0.44,
-            color: AppColors.secondary,
+            color: c.secondary,
           ),
         ),
         SizedBox(height: 8.h),
@@ -455,7 +469,7 @@ class _AuthScreenState extends State<AuthScreen> {
             fontSize: 28.sp,
             height: 34 / 28,
             fontWeight: FontWeight.w700,
-            color: AppColors.primary,
+            color: c.primaryText,
           ),
         ),
         SizedBox(height: 4.h),
@@ -464,15 +478,16 @@ class _AuthScreenState extends State<AuthScreen> {
           style: TextStyle(
             fontSize: subtitleSize.sp,
             fontWeight: subtitleWeight,
-            color: AppColors.textSecondary,
+            color: c.textSecondary,
           ),
         ),
       ],
     );
   }
 
-  Widget _emailField() {
+  Widget _emailField(AppPalette c) {
     return _labeledField(
+      c,
       label: 'Email address',
       controller: _emailController,
       hint: 'you@email.com',
@@ -483,13 +498,14 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   /// Label صغير فوق الحقل (12) وبعده Gap 6 زي Figma.
-  Widget _labeledField({
+  Widget _labeledField(
+    AppPalette c, {
     required String label,
     required TextEditingController controller,
     required String hint,
     required IconData icon,
     required String? Function(String?) validator,
-    Color labelColor = AppColors.primary,
+    Color? labelColor,
     TextInputType? keyboardType,
     bool obscure = false,
     VoidCallback? onToggleObscure,
@@ -499,10 +515,15 @@ class _AuthScreenState extends State<AuthScreen> {
       children: [
         Text(
           label,
-          style: TextStyle(fontSize: 12.sp, height: 15 / 12, color: labelColor),
+          style: TextStyle(
+            fontSize: 12.sp,
+            height: 15 / 12,
+            color: labelColor ?? c.primaryText,
+          ),
         ),
         SizedBox(height: 6.h),
         _field(
+          c,
           controller: controller,
           hint: hint,
           icon: icon,
@@ -516,7 +537,8 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   /// Input بمقاسات Figma: ارتفاع 56 و Radius 12 و Border 0.5.
-  Widget _field({
+  Widget _field(
+    AppPalette c, {
     required TextEditingController controller,
     required String hint,
     required IconData icon,
@@ -539,18 +561,20 @@ class _AuthScreenState extends State<AuthScreen> {
       style: TextStyle(
         fontSize: 16.sp,
         fontWeight: FontWeight.w500,
-        color: AppColors.textPrimary,
+        color: c.textPrimary,
       ),
       decoration: InputDecoration(
+        filled: true,
+        fillColor: c.surface,
         hintText: hint,
         hintStyle: TextStyle(
           fontSize: 16.sp,
           fontWeight: FontWeight.w500,
-          color: AppColors.textSecondary,
+          color: c.textSecondary,
         ),
         prefixIcon: Padding(
           padding: EdgeInsetsDirectional.only(start: 16.w, end: 10.w),
-          child: Icon(icon, size: 23.sp, color: AppColors.textSecondary),
+          child: Icon(icon, size: 23.sp, color: c.textSecondary),
         ),
         prefixIconConstraints: const BoxConstraints(),
         suffixIcon: onToggleObscure == null
@@ -565,7 +589,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ? Icons.visibility_outlined
                   : Icons.visibility_off_outlined,
               size: 23.sp,
-              color: AppColors.textSecondary,
+              color: c.textSecondary,
             ),
           ),
         ),
@@ -575,50 +599,51 @@ class _AuthScreenState extends State<AuthScreen> {
           top: 16.h,
           bottom: 16.h,
         ),
-        errorStyle: TextStyle(fontSize: 12.sp, color: AppColors.error),
-        border: border(AppColors.border),
-        enabledBorder: border(AppColors.border),
-        disabledBorder: border(AppColors.border),
-        focusedBorder: border(AppColors.primary),
-        errorBorder: border(AppColors.error),
-        focusedErrorBorder: border(AppColors.error),
+        errorStyle: TextStyle(fontSize: 12.sp, color: c.error),
+        border: border(c.border),
+        enabledBorder: border(c.border),
+        disabledBorder: border(c.border),
+        focusedBorder: border(c.primaryText),
+        errorBorder: border(c.error),
+        focusedErrorBorder: border(c.error),
       ),
     );
   }
 
-  Widget _buildError(String message) {
+  Widget _buildError(String message, AppPalette c) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.error_outline, size: 18.sp, color: AppColors.error),
+        Icon(Icons.error_outline, size: 18.sp, color: c.error),
         SizedBox(width: 8.w),
         Expanded(
           child: Text(
             message,
-            style: TextStyle(fontSize: 13.sp, color: AppColors.error),
+            style: TextStyle(fontSize: 13.sp, color: c.error),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildInfo(String message) {
+  Widget _buildInfo(String message, AppPalette c) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.check_circle_outline, size: 18.sp, color: AppColors.success),
+        Icon(Icons.check_circle_outline, size: 18.sp, color: c.success),
         SizedBox(width: 8.w),
         Expanded(
           child: Text(
             message,
-            style: TextStyle(fontSize: 13.sp, color: AppColors.success),
+            style: TextStyle(fontSize: 13.sp, color: c.success),
           ),
         ),
       ],
     );
   }
 
-  Widget _primaryButton({
+  Widget _primaryButton(
+    AppPalette c, {
     required String label,
     required VoidCallback? onPressed,
     bool loading = false,
@@ -626,12 +651,12 @@ class _AuthScreenState extends State<AuthScreen> {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onPrimary,
+        backgroundColor: c.primary,
+        foregroundColor: c.onPrimary,
         // أثناء Loading بنخلي اللون زي ما هو، وفي غير كده الزرار باهت.
         disabledBackgroundColor:
-        loading ? AppColors.primary : AppColors.primary.withValues(alpha: 0.4),
-        disabledForegroundColor: AppColors.onPrimary,
+        loading ? c.primary : c.primary.withValues(alpha: 0.4),
+        disabledForegroundColor: c.onPrimary,
         minimumSize: Size(double.infinity, 54.h),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
         textStyle: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600),
@@ -640,9 +665,9 @@ class _AuthScreenState extends State<AuthScreen> {
           ? SizedBox(
         width: 22.r,
         height: 22.r,
-        child: const CircularProgressIndicator(
+        child: CircularProgressIndicator(
           strokeWidth: 2.5,
-          color: AppColors.onPrimary,
+          color: c.onPrimary,
         ),
       )
           : Text(label),
@@ -651,14 +676,14 @@ class _AuthScreenState extends State<AuthScreen> {
 
   // أيقونة Google من assets/images/google_icon.png. لو الملف لسه مش موجود
   // بنعرض حرف G بلون الهوية بدالها.
-  Widget _googleButton() {
+  Widget _googleButton(AppPalette c) {
     return OutlinedButton(
       onPressed: _isLoading ? null : _comingSoon,
       style: OutlinedButton.styleFrom(
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.textPrimary,
+        backgroundColor: c.surface,
+        foregroundColor: c.textPrimary,
         minimumSize: Size(double.infinity, 54.h),
-        side: const BorderSide(color: AppColors.primary, width: 0.5),
+        side: BorderSide(color: c.border, width: 0.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
         textStyle: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600),
       ),
@@ -674,7 +699,7 @@ class _AuthScreenState extends State<AuthScreen> {
               style: TextStyle(
                 fontSize: 22.sp,
                 fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+                color: c.primaryText,
               ),
             ),
           ),
@@ -685,9 +710,9 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Widget _buildDivider() {
+  Widget _buildDivider(AppPalette c) {
     final line = Expanded(
-      child: Container(height: 1, color: AppColors.border),
+      child: Container(height: 1, color: c.border),
     );
     return Row(
       children: [
@@ -695,7 +720,7 @@ class _AuthScreenState extends State<AuthScreen> {
         SizedBox(width: 12.w),
         Text(
           'or continue with',
-          style: TextStyle(fontSize: 12.sp, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 12.sp, color: c.textSecondary),
         ),
         SizedBox(width: 12.w),
         line,
@@ -703,7 +728,8 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Widget _buildFooter({
+  Widget _buildFooter(
+    AppPalette c, {
     required String text,
     required String action,
     required VoidCallback onTap,
@@ -716,7 +742,7 @@ class _AuthScreenState extends State<AuthScreen> {
           style: TextStyle(
             fontSize: 14.sp,
             fontWeight: FontWeight.w500,
-            color: AppColors.textSecondary,
+            color: c.textSecondary,
           ),
         ),
         SizedBox(width: 6.w),
@@ -727,7 +753,7 @@ class _AuthScreenState extends State<AuthScreen> {
             style: TextStyle(
               fontSize: 14.sp,
               fontWeight: FontWeight.w600,
-              color: AppColors.primary,
+              color: c.primaryText,
             ),
           ),
         ),
