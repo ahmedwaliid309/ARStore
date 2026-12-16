@@ -310,9 +310,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                                         Size(112.w, 34.h),
                                                     padding: EdgeInsets.zero,
                                                   ),
-                                                  onPressed: () => context.push(
-                                                      AppRoutes.arPath(
-                                                          widget.productId)),
+                                                  onPressed: () {
+                                                    context.push(
+                                                      AppRoutes.arPath(widget.productId),
+                                                    );
+                                                  },
                                                   child: Row(
                                                     mainAxisAlignment:
                                                         MainAxisAlignment
@@ -749,72 +751,81 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                     color: AppColors.surface,
                                     child: Padding(
                                       padding: EdgeInsets.symmetric(
-                                          horizontal: 24.w, vertical: 6.h),
+                                        horizontal: 24.w,
+                                        vertical: 6.h,
+                                      ),
                                       child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        spacing: 10,
                                         children: [
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            spacing: 4.h,
-                                            children: [
-                                              Text(
-                                                'Total price',
-                                                style: TextStyle(
-                                                  color:
-                                                      AppColors.textSecondary,
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w400,
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  'Total price',
+                                                  style: TextStyle(
+                                                    color: AppColors.textSecondary,
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
                                                 ),
-                                              ),
-                                              Text(
-                                                Formatters.price(
-                                                    _product!.price * counter),
-                                                style: TextStyle(
-                                                  color: AppColors.primary,
-                                                  fontSize: 24,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          SizedBox(
-                                            width: 179.34.w,
-                                            height: 54.h,
-                                            child: ElevatedButton(
-                                              onPressed: () {
-                                                context
-                                                    .read<CartProvider>()
-                                                    .add(_product!,
-                                                        quantity: counter);
-                                                ScaffoldMessenger.of(context)
-                                                  ..hideCurrentSnackBar()
-                                                  ..showSnackBar(
-                                                    const SnackBar(
-                                                        content: Text(
-                                                            'Added to cart')),
-                                                  );
-                                              },
-                                              child: Row(
-                                                spacing: 10,
-                                                children: [
-                                                  Icon(
-                                                      Icons
-                                                          .shopping_cart_outlined,
-                                                      size: 23.34.w),
-                                                  const Text(
-                                                    'Add to cart',
-                                                    textAlign: TextAlign.center,
+                                                SizedBox(height: 4.h),
+                                                FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  alignment: Alignment.centerLeft,
+                                                  child: Text(
+                                                    Formatters.price(_product!.price * counter),
                                                     style: TextStyle(
-                                                      color: AppColors.surface,
-                                                      fontSize: 18,
-                                                      fontWeight:
-                                                          FontWeight.w600,
+                                                      color: AppColors.primary,
+                                                      fontSize: 24,
+                                                      fontWeight: FontWeight.w600,
                                                     ),
                                                   ),
-                                                ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          SizedBox(width: 10.w),
+                                          Expanded(
+                                            child: SizedBox(
+                                              height: 54.h,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  context.read<CartProvider>().add(
+                                                    _product!,
+                                                    quantity: counter,
+                                                  );
+
+                                                  ScaffoldMessenger.of(context)
+                                                    ..hideCurrentSnackBar()
+                                                    ..showSnackBar(
+                                                      const SnackBar(
+                                                        content: Text('Added to cart'),
+                                                      ),
+                                                    );
+                                                },
+                                                child: FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  child: Row(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      Icon(
+                                                        Icons.shopping_cart_outlined,
+                                                        size: 23.34.w,
+                                                      ),
+                                                      SizedBox(width: 10.w),
+                                                      const Text(
+                                                        'Add to cart',
+                                                        textAlign: TextAlign.center,
+                                                        style: TextStyle(
+                                                          color: AppColors.surface,
+                                                          fontSize: 18,
+                                                          fontWeight: FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
                                               ),
                                             ),
                                           ),

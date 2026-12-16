@@ -13,7 +13,7 @@ const addToCartText = 'Add to cart';
 const cartTabText = 'Cart';
 const favoritesTabText = 'Favorites';
 const profileTabText = 'Profile';
-const logoutText = 'Logout';
+const logoutText = 'Log out';
 // ─────────────────────────────────────────────────────────
 
 /// بيستنى لحد ما الـ finder يلاقي حاجة (Firebase بيتأخر، فـ pumpAndSettle لوحده مش كفاية)
@@ -29,9 +29,11 @@ Future<void> waitFor(WidgetTester t, Finder f,
 }
 
 Future<void> tapText(WidgetTester t, String text) async {
-  final f = find.text(text).first;
+  final f = find.text(text);
+
   await waitFor(t, f);
-  await t.tap(f);
+
+  await t.tap(f.first);
   await t.pump(const Duration(milliseconds: 500));
 }
 
@@ -55,12 +57,21 @@ void main() {
     app.main();
     await t.pump(const Duration(seconds: 3));
 
-    // ── Onboarding (لو ظهر) ──
-    await t.pump(const Duration(seconds: 3));
-        dumpScreen(t, 'after start');
-    if (find.text(skipOnboardingText).evaluate().isNotEmpty) {
-      await tapText(t, skipOnboardingText);
-    }
+    // ── Onboarding ──
+
+    await waitFor(t, find.text('Skip'));
+
+    final skipButton = find.text('Skip');
+
+    debugPrint('Skip found: ${skipButton.evaluate().length}');
+
+    await t.ensureVisible(skipButton);
+    await t.tap(skipButton);
+
+    await t.pump(const Duration(seconds: 1));
+    await t.pumpAndSettle();
+
+    dumpScreen(t, 'after skip tap');
 
     // ── Login (لو مش مسجل دخول) ──
     final fields = find.byType(TextFormField);
@@ -87,7 +98,7 @@ void main() {
     await tapText(t, addToCartText);
 
     // ── Back ثم Cart ──
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pump(const Duration(seconds: 1));
     await tapText(t, cartTabText);
     await waitFor(t, find.text(productName));
