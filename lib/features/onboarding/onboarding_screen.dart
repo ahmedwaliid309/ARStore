@@ -1,4 +1,3 @@
-
 import 'package:decora/core/theme/app_colors.dart';
 import 'package:decora/core/router/app_router.dart';
 import 'package:flutter/material.dart';

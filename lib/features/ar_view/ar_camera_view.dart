@@ -16,8 +16,12 @@ import 'package:flutter_reality/models/ar_node.dart';
 import 'package:flutter_reality/widgets/ar_view.dart';
 import 'package:vector_math/vector_math_64.dart' as vector;
 
+import 'package:decora/core/theme/app_colors.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'ar_overlay.dart';
 import 'ar_shots_store.dart';
+import 'room_photo_view.dart';
 
 class ArCameraView extends StatefulWidget {
   final String modelPath;
@@ -61,6 +65,7 @@ class _ArCameraViewState extends State<ArCameraView> {
   bool _busy = false;
   bool _dirty = false;
   bool _flash = false;
+  String? _sessionError;
 
   vector.Vector3? _position;
   double _scale = _initialScale;
@@ -89,19 +94,52 @@ class _ArCameraViewState extends State<ArCameraView> {
       ) async {
     _sessionManager = sessionManager;
     _objectManager = objectManager;
+    sessionManager.onError = _onSessionError;
 
-    await sessionManager.onInitialize(
-      showFeaturePoints: false,
-      showPlanes: true,
-      showWorldOrigin: false,
-      handleTaps: true,
-      // الـ pinch والتحريك بنتعامل معاهم بنفسنا
-      handlePans: false,
-      handleRotation: false,
+    try {
+      await sessionManager.onInitialize(
+        showFeaturePoints: false,
+        showPlanes: true,
+        showWorldOrigin: false,
+        handleTaps: true,
+        // الـ pinch والتحريك بنتعامل معاهم بنفسنا
+        handlePans: false,
+        handleRotation: false,
+      );
+      await objectManager.onInitialize();
+
+      sessionManager.onPlaneOrPointTap = _onPlaneTap;
+    } catch (e) {
+      _onSessionError(e.toString());
+    }
+  }
+
+  void _onSessionError(String message) {
+    if (!mounted) return;
+    final clean = message.trim();
+    final hasUsefulDetails =
+        clean.isNotEmpty && !clean.endsWith(': null') && clean != 'null';
+    setState(() {
+      _sessionError = hasUsefulDetails
+          ? clean
+          : 'Could not start an ARCore session on this device or emulator. '
+              'You can preview this item on a photo of your room instead.';
+    });
+  }
+
+  void _openRoomPhotoFallback() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => RoomPhotoView(
+          modelPath: widget.modelPath,
+          productId: widget.productId,
+          productName: widget.productName,
+          widthCm: widget.widthCm,
+          heightCm: widget.heightCm,
+          onAddToCart: widget.onAddToCart,
+        ),
+      ),
     );
-    await objectManager.onInitialize();
-
-    sessionManager.onPlaneOrPointTap = _onPlaneTap;
   }
 
   void _onPlaneTap(List<ARHitTestResult> hits) {
@@ -337,7 +375,80 @@ class _ArCameraViewState extends State<ArCameraView> {
               onAddToCart: _addToCart,
             ),
           ),
+          if (_sessionError != null)
+            Positioned.fill(
+              child: _SessionErrorOverlay(
+                message: _sessionError!,
+                onUseRoomPhoto: _openRoomPhotoFallback,
+                onClose: () => Navigator.of(context).pop(),
+              ),
+            ),
         ],
+      ),
+    );
+  }
+}
+
+class _SessionErrorOverlay extends StatelessWidget {
+  const _SessionErrorOverlay({
+    required this.message,
+    required this.onUseRoomPhoto,
+    required this.onClose,
+  });
+
+  final String message;
+  final VoidCallback onUseRoomPhoto;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.black.withValues(alpha: 0.78),
+      padding: EdgeInsets.symmetric(horizontal: 24.w),
+      alignment: Alignment.center,
+      child: Container(
+        padding: EdgeInsets.all(24.w),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24.r),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.view_in_ar_outlined, size: 52.w, color: AppColors.error),
+            SizedBox(height: 14.h),
+            Text(
+              'AR Camera Unavailable',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 19.sp,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14.sp,
+                height: 1.4,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            SizedBox(height: 20.h),
+            ElevatedButton.icon(
+              onPressed: onUseRoomPhoto,
+              icon: const Icon(Icons.photo_library_outlined),
+              label: const Text('Upload Room Photo'),
+            ),
+            SizedBox(height: 10.h),
+            OutlinedButton(
+              onPressed: onClose,
+              child: const Text('Close'),
+            ),
+          ],
+        ),
       ),
     );
   }
