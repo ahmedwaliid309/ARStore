@@ -74,7 +74,18 @@ class AppRouter {
         path: AppRoutes.products,
         builder: (context, state) {
           final extra = state.extra;
-          return ProductsScreen(category: extra is String ? extra : null);
+
+          if (extra is Map<String, dynamic>) {
+            return ProductsScreen(
+              category: extra['category'] as String?,
+              sectionTitle: extra['sectionTitle'] as String?,
+            );
+          }
+
+          // دعم التنقل القديم باستخدام اسم التصنيف فقط
+          return ProductsScreen(
+            category: extra is String ? extra : null,
+          );
         },
       ),
       GoRoute(

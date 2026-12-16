@@ -15,10 +15,11 @@ class ProductsScreen extends StatefulWidget {
   const ProductsScreen({
     super.key,
     this.category,
+    this.sectionTitle,
   });
 
   final String? category;
-
+  final String? sectionTitle;
   @override
   State<ProductsScreen> createState() => _ProductsScreenState();
 }
@@ -286,7 +287,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          'Featured',
+                          widget.sectionTitle ?? 'Featured',
                           style: TextStyle(
                             fontFamily: AppTheme.fontFamily,
                             fontSize: 20.sp,

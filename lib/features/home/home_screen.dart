@@ -123,12 +123,28 @@ class _HomeScreenState extends State<HomeScreen> {
               _banner(), // الصورة الكبيرة
               _categoryChips(), // زراير التقليب
               SizedBox(height: 20.h),
-              _sectionHeader('Featured', onSeeAll: () => context.push(AppRoutes.products)),
+              _sectionHeader(
+                'Featured',
+                onSeeAll: () => context.push(
+                  AppRoutes.products,
+                  extra: {
+                    'sectionTitle': 'Featured',
+                  },
+                ),
+              ),
               _productsRow(featured, favorites),
               SizedBox(height: 20.h),
               _curatedBanner(),
               SizedBox(height: 20.h),
-              _sectionHeader('Best sellers', onSeeAll: () => context.push(AppRoutes.products)),
+              _sectionHeader(
+                'Best sellers',
+                onSeeAll: () => context.push(
+                  AppRoutes.products,
+                  extra: {
+                    'sectionTitle': 'Best Sellers',
+                  },
+                ),
+              ),
               _productsRow(bestSellers, favorites),
               SizedBox(height: 20.h),
               _sectionHeader('Recommended for you'),
